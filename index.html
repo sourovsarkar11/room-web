@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1626">
+<title>ROOMVERSE — YKSG 3 · Room 1107</title>
+<meta name="description" content="ROOMVERSE — interactive 3D model of YKSG 3, Room 1107 with roommate profiles and a live roommate simulation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238b9bff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236ee7c4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-family=%22Arial,sans-serif%22 font-size=%2232%22 font-weight=%22900%22 text-anchor=%22middle%22 fill=%22%230a1224%22%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>
+/* ===== ROOMVERSE · UI v14 — consolidated responsive stylesheet ===== */
+:root{
+  --bg:#080c16;--surface:#0e1424;--surface-2:#151c30;--surface-3:#1c2540;
+  --line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.13);
+  --text:#f3f6fb;--text-2:#c4d0de;--muted:#93a4b8;
+  --mint:#6ee7c4;--mint-ink:#052a1e;--ac:#8b9bff;--amber:#f4c56d;--mc:#8b9bff;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+  --shadow:0 14px 34px -16px rgba(0,0,0,.75);
+  --side-w:400px;--gap:16px;
+  --font:Inter,"SF Pro Text","Segoe UI",ui-sans-serif,system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --bn:"Noto Sans Bengali","Hind Siliguri","Nirmala UI","Vrinda",var(--font);
+}
+@media(min-width:1440px){:root{--side-w:440px}}
+@media(min-width:1800px){:root{--side-w:500px}}
+
+/* ===== Base ===== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#app{height:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) var(--side-w);grid-template-rows:auto minmax(0,1fr);padding:0 env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid transparent;background:transparent;color:var(--text-2);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.btn:active{transform:translateY(1px)}
+.btn[aria-pressed="true"]{color:var(--mint);background:rgba(110,231,196,.1)}
+.btn-primary,.btn-primary:hover{background:linear-gradient(135deg,#8b9bff,#6ee7c4);color:#0a1224;box-shadow:0 8px 22px -10px rgba(139,155,255,.8);padding:9px 18px;font-weight:700}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary[aria-pressed="true"]{background:linear-gradient(135deg,#f6d79e,#e2a95c);color:#3a2507}
+
+/* ===== Header ===== */
+.topbar{grid-column:1/-1;position:relative;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"brand tip walk tools";align-items:center;column-gap:16px;row-gap:10px;min-height:64px;padding:10px 22px;padding-top:max(10px,env(safe-area-inset-top));background:rgba(8,12,22,.96);border-bottom:1px solid var(--line)}
+.brand-group,.header-right{display:contents}
+.header-right>script{display:none}
+.brand{grid-area:brand;display:flex;align-items:center;gap:12px;min-width:0;font-weight:800;font-size:14px;letter-spacing:.18em;white-space:nowrap}
+.logo{flex:none;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#8b9bff,#6ee7c4);display:grid;place-items:center;color:#0a1224;font-size:17px;font-weight:900;letter-spacing:0;box-shadow:0 8px 20px -10px rgba(139,155,255,.8),inset 0 1px 0 rgba(255,255,255,.4)}
+.sub{margin-top:3px;font-size:10.5px;font-weight:500;letter-spacing:.1em;color:var(--muted)}
+#tip3d{grid-area:tip;justify-self:start;display:flex;align-items:center;gap:10px;width:100%;max-width:360px;min-width:0;padding:7px 8px 7px 12px;border:1px solid rgba(255,213,74,.4);border-radius:12px;background:rgba(255,213,74,.07);color:var(--text-2);font-size:11.5px;line-height:1.4}
+#tip3d span{min-width:0}#tip3d b{color:#ffd54a;font-weight:700}
+#tip3d button{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text-2);font-size:15px;line-height:1;cursor:pointer}
+#tip3d button:hover{background:rgba(255,255,255,.2)}
+.walkwrap{grid-area:walk;display:flex;align-items:center}
+.toolbar{grid-area:tools;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);min-width:0}
+
+/* ===== Stage ===== */
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#24304a,#0d1424 70%);contain:layout paint}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(5,10,18,.5)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.glass{border:1px solid var(--line-2);background:rgba(11,19,32,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow)}
+#toast{position:absolute;z-index:6;top:16px;left:16px;max-width:min(420px,calc(100% - 184px));padding:10px 15px;border:1px solid rgba(110,231,196,.4);border-radius:var(--r-sm);background:rgba(16,30,48,.94);box-shadow:var(--shadow);font-size:12.5px;line-height:1.45;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s;pointer-events:none}
+#toast.show{opacity:1;transform:none}
+#minimap{position:absolute;z-index:4;right:16px;top:16px;width:136px;height:170px;border:1px solid var(--line-2);border-radius:var(--r-md);background:rgba(10,18,30,.8);box-shadow:var(--shadow)}
+.hint{position:absolute;z-index:3;right:16px;bottom:18px;max-width:240px;padding:9px 13px;border:1px solid var(--line-2);border-radius:var(--r-md);background:rgba(11,19,32,.82);box-shadow:var(--shadow);color:var(--text-2);font-size:11.5px;line-height:1.5;pointer-events:none}
+#interact{position:absolute;z-index:5;left:50%;bottom:86px;transform:translateX(-50%);display:none;max-width:calc(100% - 24px);padding:10px 16px;border:1px solid rgba(110,231,196,.5);border-radius:var(--r-md);background:rgba(11,19,32,.92);box-shadow:var(--shadow);font-size:13px;white-space:nowrap;pointer-events:none}
+#interact b{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:var(--mint);color:var(--mint-ink);text-align:center}
+
+/* Speech bubbles */
+#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.bub{position:absolute;left:0;top:0;max-width:min(220px,46%);padding:7px 11px;border-radius:12px;background:#fff;color:#14202e;font:600 12.5px/1.45 var(--bn);overflow-wrap:anywhere;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;transition:opacity .25s;will-change:transform}
+.bub.show{opacity:1}.bub b{display:block;font-family:var(--font);font-size:10px;letter-spacing:.06em;color:var(--c)}
+
+/* Dock */
+.dock{position:absolute;z-index:5;left:50%;bottom:16px;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;max-width:calc(100% - 24px)}
+.sb{flex:1 1 auto;min-height:36px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);border-radius:var(--r-sm);padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--text-2);transition:background .18s,color .18s;-webkit-tap-highlight-color:transparent}
+.sb:hover{background:rgba(255,255,255,.1);color:var(--text)}
+.sb[aria-pressed="true"]{background:rgba(110,231,196,.16);border-color:rgba(110,231,196,.6);color:var(--mint)}
+.sb.xt[aria-pressed="true"]{background:linear-gradient(135deg,#ff7a59,#e0334c);border-color:#ff9a7a;color:#fff;box-shadow:0 0 18px -4px #ff4d4d}
+.dock .modes{display:flex;gap:2px;padding:3px;border-radius:13px;background:rgba(255,255,255,.05);min-width:0}
+.dock .sb{flex:none;border:0;padding:9px 14px;border-radius:10px;font-size:12.5px;white-space:nowrap;background:transparent}
+.dock .sb:hover{background:rgba(255,255,255,.08)}
+.dock .sb[aria-pressed="true"]{background:rgba(110,231,196,.16);color:var(--mint)}
+.dock .sb.xt[aria-pressed="true"]{background:linear-gradient(135deg,#ff7a59,#e0334c);color:#fff}
+.dock>.sb.ic{background:rgba(255,255,255,.05)}
+.settings{position:relative;flex:none}
+.settings summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.06);font-size:17px;user-select:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings[open] summary{background:rgba(110,231,196,.16);color:var(--mint)}
+.settings .panel{position:absolute;right:0;bottom:calc(100% + 12px);width:min(310px,calc(100vw - 32px));padding:14px;border-radius:18px;display:grid;gap:12px;animation:rise .22s ease both}
+.sg{display:flex;flex-wrap:wrap;gap:6px}
+.settings .sb{flex:1 1 calc(50% - 6px);border:1px solid var(--line-2);background:rgba(255,255,255,.04);padding:9px 10px;white-space:normal}
+.vol{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted)}.vol input{flex:1;min-width:0;accent-color:var(--mint)}
+
+/* ===== Sidebar ===== */
+.sidebar{display:flex;flex-direction:column;min-height:0;min-width:0;padding:24px 22px 28px;padding-bottom:max(28px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:linear-gradient(180deg,#0e1424,#0a0f1d);border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#2b3d58 transparent}
+.sidebar>*{flex-shrink:0}
+.hd{margin-bottom:18px}
+.eyebrow{color:var(--ac);font-size:11px;font-weight:700;letter-spacing:.18em}
+.sidebar h1{margin:6px 0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.muted{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.member-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.member{--mc:#8b9bff;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface-2);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.member[data-m="0"],.profile[data-m="0"]{--mc:#5eb0f0}.member[data-m="1"],.profile[data-m="1"]{--mc:#f28b7d}.member[data-m="2"],.profile[data-m="2"]{--mc:#6fd391}.member[data-m="3"],.profile[data-m="3"]{--mc:#8795ab}.member[data-m="4"],.profile[data-m="4"]{--mc:#f4c56d}
+.member:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--mc) 55%,transparent)}
+.member.active{border-color:var(--mc);background:linear-gradient(160deg,color-mix(in srgb,var(--mc) 16%,#151c30),#151c30);box-shadow:0 14px 30px -16px var(--mc)}
+.member.vacant{border-style:dashed;background:transparent}
+.avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--mc) 22%,transparent);color:var(--mc);font-size:18px;font-weight:800}
+.member.vacant .avatar{background:rgba(255,255,255,.05)}
+.member .mi{min-width:0;width:100%;padding-right:4px}
+.member b{display:block;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.member small{display:block;margin-top:3px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.member.vacant small{color:#e6bd85}
+.member .arrow{position:absolute;top:14px;right:14px;color:var(--muted);transition:transform .18s,color .18s}
+.member:hover .arrow,.member.active .arrow{color:var(--mc);transform:translate(2px,-2px)}
+
+/* Profile */
+.profile{--mc:#8b9bff;margin-top:18px;padding:20px;min-width:0;border:1px solid color-mix(in srgb,var(--mc) 35%,transparent);border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--mc) 15%,#151c30),#0e1424 75%);box-shadow:var(--shadow)}
+.profile>*{animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.p-head{display:flex;align-items:center;gap:16px;min-width:0}.p-head>div:last-child{min-width:0}
+.avatar.lg{width:60px;height:60px;font-size:26px;border-radius:18px}
+.tag{display:inline-block;padding:4px 10px;border:1px solid color-mix(in srgb,var(--mc) 40%,transparent);border-radius:999px;background:color-mix(in srgb,var(--mc) 10%,transparent);color:var(--mc);font-size:10px;font-weight:700;letter-spacing:.08em}
+.profile h2{margin:8px 0 2px;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.profile .pid{margin:0;font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.profile p{color:#b4c1d0}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.detail-grid>div{min-width:0;padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.04)}
+.detail-grid .wide{grid-column:1/-1}
+.detail-grid small{display:block;margin-bottom:4px;font-size:10px;font-weight:600;letter-spacing:.06em;color:#91a5ba}
+.detail-grid b{font-size:12.5px;overflow-wrap:anywhere}
+.member-about{margin:16px 0 0;font-size:13px;line-height:1.7}
+#simst{display:grid;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#simst .now{margin-bottom:2px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--text)}
+.bar{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center;font-size:11px;color:#91a5ba}
+.bar i{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mc),color-mix(in srgb,var(--mc) 55%,#fff));transition:width .8s}
+
+/* Ranking */
+.rank{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+.rank summary{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text-2);list-style:none}
+.rank summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+.rank[open] summary::after{transform:rotate(180deg)}
+.rank summary::-webkit-details-marker{display:none}
+.rank[open] summary{border-bottom:1px solid var(--line)}
+#lb>div{display:flex;justify-content:space-between;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.4}
+#lb>div:last-child{border-bottom:0}
+#lb span{min-width:0}#lb b{color:var(--mint);text-align:right;flex:none;max-width:55%;overflow-wrap:anywhere}
+
+/* Hidden engine panels (kept for logic) */
+#feed{max-height:260px;overflow:auto;font-size:12px;line-height:1.5;font-family:var(--bn)}
+#conversationControls{display:none}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Extreme mode */
+body.xtreme .logo{animation:shk .25s infinite}
+@keyframes shk{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+body.xtreme .stage{box-shadow:inset 0 0 0 2px rgba(255,90,80,.35)}
+
+/* ===== Responsive ===== */
+/* Medium desktop: hint only where it has room beside the dock */
+@media(max-width:1439px){.hint{display:none}}
+
+/* Laptop / small desktop: toolbar on its own row */
+@media(max-width:1279px){
+  :root{--side-w:360px}
+  .topbar{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand tip walk" "tools tools tools";padding:10px 18px}
+  .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .toolbar .btn{white-space:normal;text-align:center}
+  .sidebar{padding:20px 18px 24px}
+  .member-list{gap:10px}
+  .member{padding:14px}
+}
+
+/* Tablet & phone: stacked, page scrolls naturally */
+@media(max-width:1023px){
+  html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+  #app{display:block;height:auto}
+  .stage{height:clamp(320px,60vh,620px);height:clamp(320px,60svh,620px);border-bottom:1px solid var(--line)}
+  .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,19,32,.94)}
+  .sidebar{display:block;overflow:visible;border-left:0;padding:22px 20px 32px}
+  .member-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .profile{margin-top:16px}
+  #minimap{width:108px;height:135px}
+}
+
+/* Phone */
+@media(max-width:640px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand walk" "tip tip" "tools tools";column-gap:10px;padding:10px 12px}
+  .brand{font-size:13px;letter-spacing:.14em;gap:10px}
+  .logo{width:34px;height:34px;font-size:15px}
+  .sub{font-size:9.5px;letter-spacing:.08em}
+  #tip3d{max-width:none;font-size:11px}
+  .btn-primary{padding:9px 14px}
+  .toolbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .toolbar .btn{grid-column:span 2;padding:8px 6px;font-size:12px}
+  .toolbar .btn:nth-child(4),.toolbar .btn:nth-child(5){grid-column:span 3}
+  .stage{height:clamp(300px,58vh,520px);height:clamp(300px,58svh,520px)}
+  #minimap{top:10px;right:10px;width:72px;height:90px;border-radius:10px}
+  #toast{top:10px;left:10px;max-width:calc(100% - 102px);padding:8px 12px;font-size:12px}
+  .dock{bottom:10px;gap:4px;padding:5px;border-radius:15px;max-width:calc(100% - 16px)}
+  .dock .sb{padding:8px 9px;font-size:11.5px}
+  .dock .modes{flex:1 1 auto}
+  .dock .modes .sb{flex:1 1 auto}
+  .settings summary{width:36px;height:36px;font-size:16px}
+  .settings .panel{right:-5px}
+  #interact{bottom:70px;font-size:12px}
+  .bub{max-width:min(190px,58%);font-size:12px}
+  .sidebar{padding:20px 14px 28px}
+  .sidebar h1{font-size:24px}
+  .member-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .member{padding:13px;gap:10px;border-radius:16px}
+  .member .avatar{width:40px;height:40px;font-size:16px;border-radius:12px}
+  .member b{font-size:13.5px}.member small{font-size:11px}
+  .profile{padding:16px;border-radius:18px}
+  .avatar.lg{width:52px;height:52px;font-size:22px;border-radius:16px}
+  .profile h2{font-size:18px}
+}
+@media(max-width:380px){
+  .member-list{grid-template-columns:minmax(0,1fr)}
+  .member{flex-direction:row;align-items:center}
+  .member .mi{padding-right:22px}
+  .dock .sb{padding:8px 7px;font-size:11px}
+}
+@media(max-width:340px){.sub{display:none}.detail-grid{grid-template-columns:minmax(0,1fr)}}
+@media(hover:none){.member:hover{transform:none}.btn-primary:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <div class="brand-group"><div class="brand"><div class="logo" aria-hidden="true">R</div><div>ROOMVERSE<div class="sub">YKSG 3 · ROOM NO. 1107</div></div></div>
+    <div id="tip3d" role="status"><span>🧊 <b>This is a 3D room.</b> Drag with your mouse to rotate, scroll to zoom, or click any bed to select it and see its resident.</span><button type="button" id="tip3dClose" aria-label="Close notification">×</button></div></div>
+  <div class="header-right">
+    <div class="walkwrap"><button id="walk" class="btn btn-primary" type="button" aria-pressed="false">Enter room</button>
+      </div>
+    <script>document.getElementById('tip3dClose').addEventListener('click',function(){document.getElementById('tip3d').hidden=true});</script>
+    <div class="toolbar" role="toolbar" aria-label="Room view controls">
+      <button id="reset" class="btn" type="button">Reset view</button>
+      <button id="top" class="btn" type="button">Top view</button>
+      <button id="dayNight" class="btn" type="button" aria-pressed="false">Night mode</button>
+      <button id="lights" class="btn" type="button" aria-pressed="true">Lights: ON</button>
+      <button id="fanSwitch" class="btn" type="button" aria-pressed="true">Fans: ON</button>
+    </div>
+  </div>
+</header>
+<main class="stage">
+  <canvas id="scene" aria-label="Interactive 3D model of Room 1107"></canvas>
+  <div id="toast" role="status" aria-live="polite">Select any bed or desk to view its resident</div>
+  <div class="hint" id="hint">Drag to rotate · Scroll to zoom · Click a bed or desk to explore</div>
+  <div id="interact">Press <b>E</b> to interact</div>
+  <canvas id="minimap" width="180" height="225" aria-label="Room map"></canvas>
+  <div class="dock glass" role="toolbar" aria-label="Simulation controls">
+    <div class="modes" role="group" aria-label="Mood"><button class="sb" data-mode="0" aria-pressed="true">Normal</button><button class="sb" data-mode="1" aria-pressed="false">Chaos</button><button class="sb xt" data-mode="2" aria-pressed="false">🔥 Extreme</button></div>
+    <button id="sPause" class="sb ic" aria-pressed="false" aria-label="Pause or start simulation">⏸ Pause</button>
+    <details class="settings"><summary aria-label="Sound and reset settings">⚙</summary>
+      <div class="panel glass"><div class="sg"><button id="sMaster" class="sb" aria-pressed="true">Master</button><button id="sMusic" class="sb" aria-pressed="true">Music</button><button id="sVoice" class="sb" aria-pressed="true">Voice</button><button id="sSfx" class="sb" aria-pressed="true">Events</button></div>
+      <label class="vol">Volume <input type="range" id="sVol" min="0" max="100" value="60" aria-label="Volume"></label>
+      <div class="sg"><button id="sMute" class="sb">Mute All Sounds</button></div>
+      <div class="sg"><button id="sReset" class="sb">Reset Simulation</button><button id="sChars" class="sb">Reset Characters</button></div></div></details>
+  </div>
+</main>
+<aside class="sidebar" aria-label="Room members">
+  <div class="hd"><div class="eyebrow">YKSG 3 · ROOM 1107</div><h1>Room Members</h1><p class="muted">4 of 5 beds occupied · tap a member to see their profile</p></div>
+  <div class="member-list" id="members" role="group" aria-label="Room members"></div>
+  <div class="profile" id="profile" aria-live="polite"><div class="p-head"><div class="avatar lg">?</div><div><span class="tag">ROOM GUIDE</span><h2>Meet your roommates</h2><p class="pid">Pick a member above, or click a bed or desk in the 3D room.</p></div></div></div>
+  <details class="rank"><summary>🏆 Live ranking</summary><div id="lb"></div></details>
+  <div id="feed" aria-live="off" hidden></div><div id="conversationControls" hidden></div>
+</aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+const MEMBERS=[
+ {name:'Manik',id:'253-35-717',dept:'Software Engineering',batch:'253',phone:'01304153905',blood:'A+',district:'Bogura',bed:'Bed 1',desk:'Desk 1',occupied:true,about:'Room member · Software Engineering'},
+ {name:'Maruf Mostofa Sourov',id:'253-35-594',dept:'Software Engineering',batch:'253',phone:'01750676865',blood:'B+',district:'Kurigram Sadar',bed:'Bed 2',desk:'Desk 2',occupied:true,about:'Room member · Software Engineering'},
+ {name:'Sourov Kumar Sarkar',id:'253-15-113',dept:'Computer Science & Engineering',batch:'253',phone:'01776133188',blood:'O+',district:'Kurigram',bed:'Bed 3',desk:'Desk 3',occupied:true,about:'Room member · Computer Science & Engineering'},
+ {name:'Vacant',id:'—',dept:'—',batch:'—',phone:'—',blood:'—',district:'—',bed:'Bed 4',desk:'Desk 4',occupied:false,about:'No member assigned yet.'},
+ {name:'Ebrahim Sakib',id:'262-35-281',dept:'Software Engineering',batch:'262',phone:'01799000301',blood:'B+',district:'Jashore',bed:'Bed 5',desk:'Desk 5',occupied:true,about:'Room member · Software Engineering'}
+];
+const canvas=document.querySelector('#scene'), stage=document.querySelector('.stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#172438');scene.fog=new THREE.Fog('#172438',35,75);
+const camera=new THREE.PerspectiveCamera(43,1,.1,150);camera.position.set(22,20,28);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.5;controls.minDistance=12;controls.maxDistance=55;
+const walkControls=new PointerLockControls(camera,renderer.domElement);let walking=false;const keys={};let walkToastTimer;
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(walkToastTimer);walkToastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+scene.add(new THREE.HemisphereLight(0xeaf3ff,0x9b8b78,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-20;sun.shadow.camera.right=20;sun.shadow.camera.top=20;sun.shadow.camera.bottom=-20;scene.add(sun);
+const room=new THREE.Group();scene.add(room);const clickable=[];const fanAssemblies=[];const roomLights=[];let nightMode=false;let lightsOn=true;let fansOn=true;let doorAngle=0,doorTarget=0;let nearObject=null;
+const mat=(color,roughness=.75,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floorMat=mat('#d8d9d5',.25),wallMat=mat('#f0f0eb'),wood=mat('#98643b'),woodLight=mat('#bd8a57'),dark=mat('#263443'),fabric=mat('#d8d1c6'),white=mat('#f7f5ef'),metal=mat('#66717b',.35,.6),glass=new THREE.MeshPhysicalMaterial({color:'#b9d9e8',roughness:.15,metalness:.05,transparent:true,opacity:.42});
+function box(parent,name,x,y,z,w,h,d,material,cast=true,receive=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.name=name;m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;parent.add(m);return m}
+// Room footprint follows the user's portrait floor-plan sketch: 20 ft wide × 25 ft long.
+box(room,'Floor',0,-.18,0,20,.36,25,floorMat,false,true);
+// Back wall has a real doorway opening aligned with the entrance door.
+box(room,'Back wall left',-9.1,5.5,-12.5,1.8,11,.25,wallMat,false,true);
+box(room,'Back wall right',2.4,5.5,-12.5,15.2,11,.25,wallMat,false,true);
+box(room,'Back wall above doorway',-6.7,7.8,-12.5,3.0,6.4,.25,wallMat,false,true);
+box(room,'Left wall',-10,5.5,0,.25,11,25,wallMat,false,true);
+box(room,'Right wall',10,5.5,0,.25,11,25,wallMat,false,true);
+{const sk=mat('#c5c5be');box(room,'Back skirting left',-9.05,.18,-12.32,1.7,.36,.12,sk,false);box(room,'Back skirting right',2.35,.18,-12.32,15.1,.36,.12,sk,false)}
+function windowUnitFront(x,z=12.34,w=5.4){box(room,'Window glass',x,6.2,z,w,3.5,.08,glass,false);for(const yy of [4.45,7.95])box(room,'Window frame',x,yy,z+.07,w+.18,.12,.14,white,false);for(const xx of [x-w/2,x,x+w/2])box(room,'Window mullion',xx,6.2,z+.08,.10,3.5,.15,white,false);for(let i=-2;i<=2;i++)box(room,'Window grille',x+i*w/5,6.2,z+.17,.045,3.4,.04,metal,false)}
+// Two large windows and high ventilation are on the wall beside Beds 3 and 4.
+windowUnitFront(-5.1);windowUnitFront(5.1);
+for(let i=0;i<13;i++)box(room,'Ventilation slat',-8.2+i*1.37,8.8,12.34,.10,.10,1.0,metal,false);
+// Keep the door on the opposite wall so it does not overlap the windows.
+// Proper doorway frame: two side jambs and a top lintel (never a solid blocker).
+box(room,'Door jamb left',-8.22,2.25,-12.32,.16,4.5,.22,wood,false);
+box(room,'Door jamb right',-5.18,2.25,-12.32,.16,4.5,.22,wood,false);
+box(room,'Door lintel',-6.70,4.52,-12.32,3.2,.18,.22,wood,false);
+const doorPivot=new THREE.Group();doorPivot.position.set(-8.12,0,-12.16);room.add(doorPivot);
+const doorPanel=box(doorPivot,'Door panel',1.43,2.2,0,2.86,4.35,.14,woodLight,false);
+// Brass room-number plaque with legible 1107 lettering on the inside face.
+const plaqueMat=mat('#b58a43',.32,.62);const plaque=box(doorPivot,'Room number plaque 1107',1.43,3.72,.09,1.05,.48,.055,plaqueMat,false);
+const numberCanvas=document.createElement('canvas');numberCanvas.width=512;numberCanvas.height=256;const nctx=numberCanvas.getContext('2d');nctx.fillStyle='#b58a43';nctx.fillRect(0,0,512,256);nctx.strokeStyle='#f5dfaa';nctx.lineWidth=12;nctx.strokeRect(9,9,494,238);nctx.fillStyle='#172438';nctx.font='bold 150px Arial';nctx.textAlign='center';nctx.textBaseline='middle';nctx.fillText('1107',256,132);const numberTexture=new THREE.CanvasTexture(numberCanvas);numberTexture.colorSpace=THREE.SRGBColorSpace;const numberFace=new THREE.Mesh(new THREE.PlaneGeometry(.98,.42),new THREE.MeshBasicMaterial({map:numberTexture}));numberFace.position.set(1.43,3.72,.122);doorPivot.add(numberFace);
+const plaqueOut=box(doorPivot,'Room number plaque 1107 outside',1.43,3.72,-.09,1.05,.48,.055,plaqueMat,false);const numberFaceOut=new THREE.Mesh(new THREE.PlaneGeometry(.98,.42),new THREE.MeshBasicMaterial({map:numberTexture}));numberFaceOut.position.set(1.43,3.72,-.122);numberFaceOut.rotation.y=Math.PI;doorPivot.add(numberFaceOut);
+box(doorPivot,'Door handle',2.55,2.2,.13,.09,.55,.10,metal,false);
+function fan(x,z){const assembly=new THREE.Group();assembly.position.set(x,10.35,z);room.add(assembly);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.22,20),metal);hub.position.set(0,0,0);assembly.add(hub);for(let i=0;i<3;i++){const a=i*Math.PI*2/3;const blade=box(assembly,'Ceiling fan blade',Math.cos(a)*1.15,0,Math.sin(a)*1.15,2.2,.07,.28,dark,false);blade.rotation.y=-a;}fanAssemblies.push(assembly)}
+for(const x of [-4.5,4.5])for(const z of [-8,0,8])fan(x,z);
+for(const x of [-4.5,4.5])for(const z of [-9,-3,3,9]){box(room,'Ceiling light',x,10.72,z,2.4,.10,.32,white,false);const pl=new THREE.PointLight(0xffe7c4,1.25,13);pl.position.set(x,9.9,z);room.add(pl);roomLights.push(pl)}
+// Five stations follow the hand-drawn plan. Each bed is approximately 7 × 3 ft.
+const bedGlow=[];let selBed=-1;
+function setBedHighlight(i){selBed=i;bedGlow.forEach((o,k)=>{if(o){o.plate.visible=o.edge.visible=(k===i)}})}
+function pulseBedHighlight(){if(selBed<0||!bedGlow[selBed])return;const o=bedGlow[selBed],u=.5+.5*Math.sin(performance.now()/260);o.plate.material.opacity=.22+.3*u;o.edge.material.opacity=.55+.45*u}
+function addBed(i,x,z,orientation='vertical'){
+ const g=new THREE.Group();g.position.set(x,0,z);room.add(g);const id=i+1;
+ const horizontal=orientation==='horizontal', bw=horizontal?7:3, bd=horizontal?3:7;
+ box(g,'Bed frame '+id,0,.48,0,bw,.48,bd,wood);
+ box(g,'Mattress '+id,0,.82,0,bw-.18,.32,bd-.18,white);
+ // Beds 1, 2 and 3 have their head/pillow ends reversed as requested.
+ const reverseHead=id<=3;
+ const pillowX=horizontal?(reverseHead?bw/2-1.0:-bw/2+1.0):0;
+ const pillowZ=horizontal?0:(reverseHead?bd/2-1.0:-bd/2+1.0);
+ box(g,'Pillow '+id,pillowX,1.08,pillowZ,horizontal?1.45:1.65,.22,horizontal?1.65:.95,fabric);
+ const headX=horizontal?(reverseHead?bw/2: -bw/2):0;
+ const headZ=horizontal?0:(reverseHead?bd/2:-bd/2);
+ box(g,'Headboard '+id,headX,1.18,headZ,horizontal?.18:bw,1.55,horizontal?bd:.18,woodLight);
+ const bs=reverseHead?-1:1;box(g,'Blanket '+id,horizontal?.8*bs:0,1.02,horizontal?0:1.0*bs,horizontal?4.0:2.82,.13,horizontal?2.82:4.0,mat(['#9eb8b0','#b5a6c5','#b7a17f','#8ea9c1','#c28e8e'][i]));
+ for(const xx of (horizontal?[-bw/2+.25,bw/2-.25]:[-1.25,1.25]))for(const zz of (horizontal?[-1.25,1.25]:[-bd/2+.25,bd/2-.25]))box(g,'Bed leg',xx,.22,zz,.16,.44,.16,metal);
+ const hit=box(g,'BED_'+id,0,1.27,0,bw,.55,bd,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),false);hit.userData={member:i,type:'bed'};clickable.push(hit);
+ const plate=box(g,'Bed highlight plate '+id,0,.03,0,bw+.9,.05,bd+.9,new THREE.MeshBasicMaterial({color:'#ffd54a',transparent:true,opacity:.4,depthWrite:false}),false,false);
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(bw+.5,2.1,bd+.5)),new THREE.LineBasicMaterial({color:'#ffd54a',transparent:true,opacity:1,depthWrite:false}));edge.position.y=1.05;g.add(edge);
+ plate.visible=edge.visible=false;bedGlow[i]={plate,edge};
+}
+function addDesk(i,x,z,rot=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;room.add(g);
+ box(g,'Desk top '+(i+1),0,2.55,0,3.5,.18,1.8,woodLight);
+ for(const xx of [-1.55,1.55])for(const zz of [-.72,.72])box(g,'Desk leg',xx,1.25,zz,.12,2.45,.12,metal);
+ box(g,'Desk modesty panel',0,1.5,-.68,2.7,1.3,.12,wood);
+ box(g,'Monitor',0,3.35,-.35,1.35,.9,.12,dark);box(g,'Monitor stand',0,2.95,-.35,.12,.35,.12,metal);
+ box(g,'Keyboard',0,2.69,.38,1.2,.06,.38,dark);
+ box(g,'Desk lamp base',1.2,2.69,-.55,.35,.08,.35,metal);box(g,'Desk lamp stem',1.2,2.98,-.55,.07,.55,.07,metal);box(g,'Desk lamp shade',1.2,3.28,-.55,.48,.22,.48,white);
+ const hit=box(g,'DESK_'+(i+1),0,3.4,0,3.7,1.6,2,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),false);hit.userData={member:i,type:'desk'};clickable.push(hit);
+}
+const stations=[
+ {bed:[5.0,-10.8,'horizontal'],desk:[4.6,-6.6,Math.PI],chair:[4.6,-8.4]},
+ {bed:[8.25,-1.6,'vertical'],desk:[4.8,-1.6,-Math.PI/2],chair:[2.9,-1.6]}, // Maruf: desk & chair moved toward bed head for a wider gap from Manik's desk
+ {bed:[8.25,8.0,'vertical'],desk:[4.8,6.0,0],chair:[4.8,7.9]},
+ {bed:[-5.0,10.8,'horizontal'],desk:[-5.0,7.2,Math.PI],chair:[-5.0,5.3]},
+ {bed:[-8.25,0.0,'vertical'],desk:[-4.8,-1.6,Math.PI],chair:[-4.8,-3.5]}
+];
+function addChair(i,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);room.add(g);
+ g.rotation.y=Math.atan2(stations[i].desk[0]-x,stations[i].desk[1]-z);box(g,'Chair seat '+(i+1),0,1.1,0,1.25,.18,1.15,dark);
+ box(g,'Chair back '+(i+1),0,1.7,-.48,1.25,1.15,.16,metal);
+ for(const xx of [-.48,.48])for(const zz of [-.42,.42])box(g,'Chair leg',xx,.55,zz,.09,1.1,.09,metal);
+}
+stations.forEach((s,i)=>{addBed(i,...s.bed);addDesk(i,...s.desk);addChair(i,...s.chair)});
+// Small shared storage occupies the free upper-left wall section.
+box(room,'Shared storage cabinet',-8.4,1.35,-8.2,2.4,2.7,1.2,wood);
+box(room,'Cabinet door',-7.17,1.35,-8.2,.08,2.45,1.0,woodLight);
+// soft floor tile seams
+const seam=mat('#c5c8c7',.5);for(let x=-8;x<=8;x+=4)box(room,'Tile seam',x,.006,0,.018,.008,24,seam,false,false);for(let z=-10;z<=10;z+=5)box(room,'Tile seam',0,.007,z,19,.008,.018,seam,false,false);
+// ---- Residents: 4 people with fully random behaviour (study / sit / walk / sleep) ----
+const RES_OBST=[...stations.map(s=>s.bed[2]==='horizontal'?{x:s.bed[0],z:s.bed[1],w:7,d:3}:{x:s.bed[0],z:s.bed[1],w:3,d:7}),...stations.map(s=>{const r=Math.abs(Math.sin(s.desk[2]||0))>.5;return{x:s.desk[0],z:s.desk[1],w:r?2.3:3.8,d:r?3.8:2.3}}),{x:-8.4,z:-8.2,w:2.4,d:1.2}];
+const resBlocked=(x,z,own=-1)=>x<-9.3||x>9.3||z>11.8||z<-11.8||RES_OBST.some((o,k)=>!(own>=0&&(k===own||k===own+5))&&Math.abs(x-o.x)<o.w/2+.3&&Math.abs(z-o.z)<o.d/2+.3);
+const RES_SIT={0:{x:2,z:-10.8,yaw:-Math.PI/2},1:{x:7,z:-4,yaw:-Math.PI/2},2:{x:7,z:9.5,yaw:-Math.PI/2},4:{x:-7,z:2,yaw:Math.PI/2}};
+const RES_HEAD={0:[1,0],1:[0,1],2:[0,1],4:[0,-1]};
+const RES_LOOK=[['#4f8fbf','#e0ac84','#2a1f1a'],['#c25b5b','#c68e69','#1d1613'],['#6aa56f','#f0c3a0','#4a3426'],null,['#d1a24b','#a8744f','#15110f']];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function makePerson(i){
+ const [c,s,h]=RES_LOOK[i],sh=mat(c,.8),sk=mat(s,.7),pa=mat('#2c3a4f',.85),ha=mat(h,.9),sol=mat('#1b232d',.6);
+ const root=new THREE.Group();root.rotation.order='YXZ';room.add(root);const P={root};
+ box(root,'Torso',0,2.6,0,.78,1.2,.4,sh);
+ P.head=new THREE.Group();P.head.position.set(0,3.25,0);root.add(P.head);
+ box(P.head,'Head',0,.28,0,.46,.5,.46,sk);box(P.head,'Hair',0,.5,-.03,.5,.14,.5,ha);box(P.head,'Nose',0,.25,.25,.08,.1,.07,sk);
+ for(const [k,sd] of [['L',-1],['R',1]]){
+  const hip=new THREE.Group();hip.position.set(sd*.2,2,0);root.add(hip);box(hip,'Thigh',0,-.425,0,.3,.85,.32,pa);
+  const knee=new THREE.Group();knee.position.y=-.85;hip.add(knee);box(knee,'Shin',0,-.575,0,.27,1.15,.29,pa);box(knee,'Shoe',0,-1.1,.1,.3,.12,.5,sol);
+  const sho=new THREE.Group();sho.position.set(sd*.52,3.1,0);root.add(sho);box(sho,'Upper arm',0,-.33,0,.22,.66,.22,sh);
+  const elb=new THREE.Group();elb.position.y=-.66;sho.add(elb);box(elb,'Forearm',0,-.3,0,.19,.6,.19,sk);
+  P['hip'+k]=hip;P['knee'+k]=knee;P['sho'+k]=sho;P['elb'+k]=elb;
+ }
+ return P}
+function resPose(P,pose,t){
+ let hl=0,hr=0,kl=0,kr=0,sl=0,sr=0,el=-.15,er=-.15,hd=0;const Q=Math.PI/2;
+ if(pose==='walk'){const s=Math.sin(t);hl=s*.6;hr=-s*.6;kl=Math.max(0,-s)*.9;kr=Math.max(0,s)*.9;sl=-s*.5;sr=s*.5;el=er=-.35}
+ else if(pose==='study'){hl=hr=-Q;kl=kr=Q;sl=sr=-1.05;el=-.55+Math.sin(t*9)*.06;er=-.55+Math.cos(t*8)*.06;hd=.15+Math.sin(t*.7)*.05}
+ else if(pose==='sit'){hl=hr=-Q;kl=kr=Q;sl=sr=-.35;el=er=-1.3;hd=Math.sin(t*.4)>.75?0:.35}
+ else if(pose==='sleep'){sl=sr=.05;el=er=-.1}
+ P.hipL.rotation.x=hl;P.hipR.rotation.x=hr;P.kneeL.rotation.x=kl;P.kneeR.rotation.x=kr;P.shoL.rotation.x=sl;P.shoR.rotation.x=sr;P.elbL.rotation.x=el;P.elbR.rotation.x=er;P.head.rotation.x=hd}
+const resList=[0,1,2,4].map(i=>({i,P:makePerson(i),act:'walk',mode:'move',tx:0,tz:0,legs:0,clock:0,dur:0,stuck:0,phase:Math.random()*6,yaw:0}));
+function resSpot(r,act){const i=r.i;if(act==='study'){const c=stations[i].chair,d=stations[i].desk;return{x:c[0],z:c[1],yaw:Math.atan2(d[0]-c[0],d[1]-c[1])}}return RES_SIT[i]}
+function resWander(r){const R=r.P.root,x0=R.position.x,z0=R.position.z;for(let n=0;n<30;n++){const x=rnd(-8.8,8.8),z=rnd(-11.2,11.2);if(resBlocked(x,z))continue;let ok=true;for(let k=3;k<=10;k++)if(resBlocked(x0+(x-x0)*k/10,z0+(z-z0)*k/10)){ok=false;break}if(ok){r.tx=x;r.tz=z;return}}r.tx=x0;r.tz=z0}
+function resStand(r){const R=r.P.root;if(r.act==='sleep'){const s=RES_SIT[r.i];R.position.x=s.x;R.position.z=s.z;r.yaw=s.yaw}R.rotation.set(0,r.yaw,0);R.position.y=0}
+function resNext(r){if(r.mode==='do')resStand(r);const a=Math.random();r.act=a<.28?'study':a<.5?'sit':a<.78?'walk':'sleep';r.mode='move';r.stuck=0;
+ if(r.act==='walk'){r.legs=2+Math.floor(Math.random()*3);resWander(r)}else{const s=resSpot(r,r.act);r.tx=s.x;r.tz=s.z}}
+function resSettle(r){const R=r.P.root,a=r.act;r.mode='do';r.clock=0;r.dur=a==='study'?rnd(12,35):a==='sit'?rnd(8,25):rnd(15,45);
+ if(a==='sleep'){const b=stations[r.i].bed,h=RES_HEAD[r.i];R.position.set(b[0]-h[0]*1.2,1.3,b[1]-h[1]*1.2);R.rotation.set(-Math.PI/2,Math.atan2(-h[0],-h[1]),0)}
+ else{const s=resSpot(r,a);R.position.set(s.x-Math.sin(s.yaw)*.15,a==='study'?-.73:-.82,s.z-Math.cos(s.yaw)*.15);R.rotation.set(0,s.yaw,0);r.yaw=s.yaw}}
+let resTime=0;
+function updateResidents(dt){resTime+=dt;for(const r of resList){const R=r.P.root;
+ if(r.mode==='move'){const dx=r.tx-R.position.x,dz=r.tz-R.position.z,d=Math.hypot(dx,dz);
+  if(d<(r.act==='walk'?.3:.6)){if(r.act==='walk'){if(--r.legs>0)resWander(r);else resNext(r)}else resSettle(r)}
+  else{const own=r.act==='walk'?-1:r.i,sp=2*dt,x=R.position.x,z=R.position.z,nx=x+dx/d*sp,nz=z+dz/d*sp;
+   const free=(a,b)=>!resBlocked(a,b,own)||resBlocked(x,z,own);
+   if(free(nx,nz)){R.position.x=nx;R.position.z=nz;r.stuck=0}else if(free(nx,z)){R.position.x=nx;r.stuck+=dt*.5}else if(free(x,nz)){R.position.z=nz;r.stuck+=dt*.5}else r.stuck+=dt;
+   if(r.stuck>1.5)resNext(r);
+   let df=Math.atan2(dx,dz)-r.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));r.yaw+=df*Math.min(1,dt*8);R.rotation.set(0,r.yaw,0);r.phase+=dt*7}}
+ else{r.clock+=dt;if(r.clock>r.dur)resNext(r);else if(r.act==='sleep')R.position.y=1.3+Math.sin(resTime*1.6)*.015}
+ resPose(r.P,r.mode==='do'?r.act:'walk',r.mode==='do'?resTime:r.phase)}}
+resList.forEach(r=>{const a=['study','sit','walk','sleep'][Math.floor(Math.random()*4)];r.act=a;if(a==='walk'){r.P.root.position.set(rnd(-1.5,1.5),0,rnd(-2,2));r.legs=2;resWander(r)}else resSettle(r)});
+
+// UI member list
+const list=document.querySelector('#members');MEMBERS.forEach((m,i)=>{const el=document.createElement('div');el.className='member'+(!m.occupied?' vacant':'');el.dataset.m=i;el.innerHTML=`<div class="avatar">${m.occupied?m.name.trim()[0]:'+'}</div><div class="mi"><b>${m.occupied?m.name:'Vacant'}</b><small>${m.bed}${m.occupied?' · '+m.dept:' · Available'}</small></div><span class="arrow">↗</span>`;el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-pressed','false');el.addEventListener('click',()=>selectMember(i,'profile'));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMember(i,'profile')}});list.appendChild(el)});
+function selectMember(i,type){setBedHighlight(i);const m=MEMBERS[i];document.querySelectorAll('.member').forEach((el,j)=>{el.classList.toggle('active',j===i);el.setAttribute('aria-pressed',j===i)});const profile=document.querySelector('#profile');profile.dataset.m=i;if(!m.occupied){profile.innerHTML=`<div class="p-head"><div class="avatar lg">+</div><div><span class="tag">VACANT BED</span><h2>${m.bed}</h2><p class="pid">No member assigned yet — this bed is available.</p></div></div>`;return;}profile.innerHTML=`<div class="p-head"><div class="avatar lg">${m.name.trim()[0]}</div><div><span class="tag">${type==='bed'?'BED SELECTED':type==='desk'?'DESK SELECTED':'RESIDENT'}</span><h2>${m.name}</h2><p class="pid">${m.bed} · ID ${m.id}</p></div></div><div class="detail-grid"><div><small>Department</small><b>${m.dept}</b></div><div><small>Batch</small><b>${m.batch}</b></div><div><small>Phone</small><b>${m.phone}</b></div><div><small>Blood Group</small><b>${m.blood}</b></div><div class="wide"><small>Home District</small><b>${m.district}</b></div></div><p class="member-about">${m.about}</p>`;}
+
+/* ===== ROOMVERSE v10 · AUTONOMOUS ROOMMATE SIMULATION ===== */
+const SIM=(()=>{
+const NM=['Manik','Maruf','Sourov','Ebrahim'],COL=['#2f6fa3','#b03f3f','#3b8a47','#a8730f'],Q=Math.PI/2;
+const RND=(a,b)=>a+Math.random()*(b-a),PICK=a=>a[Math.random()*a.length|0],S=s=>s.split('|'),SHUF=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const ACTS=['study','game','sleep','sit','phone','walk','dance','exercise','eat','drink','relax','nothing'];
+const PW=[[6,.8,2,2,1.5,1.5,.3,1,1.2,1.2,1.5,.5],[.8,6,2,2.5,3,1.5,1.2,.5,2,1,1,1],[2,2,2,2,2,2,3,2.5,2,2,2,2],[.4,1.5,1.5,2,3,4,2,1.5,2,1,1.5,.7]];
+const PS=[.5,1,1.2,1.6];
+const DUR={study:[15,40],game:[15,40],sleep:[20,50],sit:[8,20],phone:[8,22],walk:[8,16],dance:[6,12],exercise:[8,14],eat:[6,10],drink:[4,6],relax:[6,12],nothing:[5,10]};
+const SEATED={study:1,game:1,sit:1,phone:1,sleep:1};
+const FX={study:{bor:.8,en:-.2,sl:.1},game:{hap:.2,bor:-.6,en:-.2},sleep:{en:1.6,sl:-1.8},sit:{bor:.1,en:.3},phone:{bor:-.4,sl:.1},walk:{en:-.2,bor:-.4},dance:{hap:.8,en:-.7,bor:-1},exercise:{en:-.9,hap:.3,sl:.2},eat:{hap:.5,en:.6},drink:{en:.2},relax:{en:.5,bor:.2},nothing:{bor:.6},talk:{soc:.9,hap:.3,bor:-.5}};
+const VERB={study:'started studying',game:'started gaming',sleep:'went to sleep',sit:'sat down to relax',phone:'picked up the phone',walk:'started wandering',dance:'started dancing',exercise:'started exercising',eat:'started eating',drink:'went to drink water',relax:'is relaxing',nothing:'is doing absolutely nothing'};
+const KT={talk:'started chatting with',interrupt:'interrupted',wake:'woke up',ghost:'spooked',hide:'hid something from',tease:'is teasing',argue:'is arguing with',chat:'started chatting with',marriage:'is talking marriage with',surprise:'surprised',help:'helped',exercise:'is exercising with'};
+const GT={dance:'💃 Group dance started!',fight:'🛏️ Pillow fight!',groupchat:'🗣️ Group conversation',celebrate:'🎉 Celebration time!'};
+const EMO={prank:'😈',funny:'😂',angry:'😠',happy:'😄',sleepy:'🥱',marriage:'💍',chaos:'🌀',fight:'🛏️',scare:'😱',hit:'😵',react:'😆',poke:'😤',wake:'😴',help:'🤝'};
+/* ---------- Dialogue library (Bangla + English). Seniors address Ebrahim with আপনি via the "J" variants ---------- */
+const SH={tease:S('ভাই, তুই আজকে বেশি কথা বলছিস!|আরে বাহ, আজকে তো তুই Hero!|তোর Confidence দেখে ভয় লাগছে!'),teaseJ:S('ভাই, আজকে তুমি দেখি Hero!|তোমার Confidence দেখে ভয় লাগছে!|তুমি কিন্তু একটু বেশিই কথা বলছ!'),
+argue:S('আরে ভাই, থাম এবার!|তোর সাথে কথা বলাই বৃথা!|এটা কিন্তু ঠিক হলো না!'),argueJ:S('আরে ভাই, এবার থামো!|তোমার সাথে কথা বলাই বৃথা, হা হা!|এটা কিন্তু ঠিক হলো না, তুমি জানো!'),
+react:S('হাহা, কী কাণ্ড!|ভাই, এটা কী হলো!|দারুণ! দারুণ!|এই Scene-টা Record করা দরকার ছিল!'),scare:S('ওরে বাবা!|ভাই, হার্ট অ্যাটাক হবে!|আল্লাহ! কী ওটা!'),
+help:S('ভাই, পানি আনলাম, কে খাবে?|চা বানালাম, সবাই আসো!'),hit:S('উফ্‌!|আহ্‌! লাগছে!|Foul! Foul!|মাথায় লাগল!'),mreply:S('বিয়ে? আগে নিজের Result ঠিক করো!')};
+const LN=[{
+study:S('আজকে অন্তত দুই Chapter শেষ করব।|Quiet please, পড়তেছি…|এই Formula-টা মাথায় ঢুকছে না!|CGPA-টা বাঁচাতে হবে ভাই।|কালকে Exam, আজকে Panic!|ভাই, কালকে কিন্তু পড়তে বসব!'),
+sleepy:S('ঘুম পাচ্ছে, আর পারছি না…|একটু চোখ বন্ধ করি।|সবাই এত রাতে জেগে আছে কেন?'),
+casual:S('কাল সকালে Class আছে, মনে আছে তো?|Canteen-এ যাব, কারও কিছু লাগবে?|জানালাটা একটু খুলে দিই, গরম লাগছে।|পানি খেয়ে আসি।|সবাই ঠিক আছে তো?|রুমটা একটু গুছাই।|আজকে Study ভালো হয়েছে!'),
+happy:S('Assignment জমা দিয়ে দিলাম, শান্তি!|আজকে Mood ভালো!'),angry:S('উফ্‌, একটু শান্তি পাওয়া যায় না!|এটা কিন্তু ঠিক হচ্ছে না!'),
+funny:S('ঘুমাব ভেবেছিলাম, Assignment ঘুমাতে দিল না।|আমি Normal, বাকিরা Abnormal।'),chaos:S('আজকে আমিও একটু নাচি নাকি?|এত Energy আসে কোথা থেকে!'),
+prank:S('চুপ! একটা ছোট্ট মজা করি।'),
+poke:S('ভাই, একটু চুপ থাক! পড়তেছি!|Please, একটু শান্তি দে।|তোদের কারণে GPA শেষ!'),pokeJ:S('ভাই, একটু চুপ থাকো! পড়তেছি!|Please, তুমি একটু শান্তি দাও।|তোমার জ্বালায় GPA শেষ হবে!'),
+wake:S('আরে! এখনই তো ঘুমালাম!|কে রে? শান্তিতে ঘুমাতে দে!'),wakeJ:S('আরে! এখনই তো ঘুমালাম!|ভাই, তুমি আবার শুরু করলে?'),
+mreply:S('বিয়ে? আগে Result ভালো কর!|বিয়ের আগে একটা Job লাগবে ভাই।'),
+fight:S('Pillow নামাও ভাই!|Exam-এর আগের Stress Relief!'),group:S('এক কাপ চা হলে ভালো হতো।|১০ মিনিটের Break, তারপর পড়া!|আড্ডা দিতে দিতে সময় চলে যায়।')},
+{gaming:S('Gaming is my life ভাই!|আজকে একটা Chicken Dinner লাগবেই!|Game হারছি, জীবন না!|Enemy কোথায়? সামনে আয় না!|Headshot! হাহা!'),
+study:S('আমি পড়ছি না, Tutorial দেখছি!|Exam আসছে, আর আমি Rank Push করছি।'),sleepy:S('ঘুম আসছে… একটা Match বাকি আছে।|আর এক Game, তারপর ঘুম।'),
+casual:S('Hall-এর খিচুড়ি আজকে কেমন ছিল?|Bkash-এ টাকা শেষ, বাঁচাও!|রুমে Mosquito আজকে Party করছে।|ক্ষুধা লাগছে, কিছু খাওয়া যায়?|আজকে রাতে কী রান্না হবে?|আমার Phone-এর Charge শেষ!'),
+funny:S('আমি Single না, শুধু Gaming-এ Committed!|Life একটা Game, আমি Lag-এ আছি।'),happy:S('Victory! আমি Pro Player!|Booyah! Chicken Dinner!'),
+angry:S('এই Lag-টা সব নষ্ট করল!|Teammate গুলো সব Noob!'),
+marriage:S('আমার বিয়ের বয়স হয়ে গেছে ভাই!|দোস্ত, বিয়েতে সবাইকে দাওয়াত!|একটা ভালো মেয়ে খুঁজে দে ভাই!|বিয়ের পর Gaming ছাড়ব না, Condition দিয়ে রাখলাম!|Wedding Playlist বানানো শুরু করছি!|কবে যে কাজী সাহেব ডাকবে…'),
+marriageJ:S('ভাই, একটা ভালো মেয়ে খুঁজে দাও!|তোমাকেও কিন্তু বিয়েতে দাওয়াত!|তুমি কি ঘটকের কাজ করবে?|বিয়ের পর Gaming ছাড়ব না, Condition দিয়ে রাখলাম!|আমার বিয়ের বয়স হয়ে গেছে ভাই!'),
+chaos:S('সবাই Squad বানাও, Rank Push করব!|আজকে Tournament হবে নাকি?'),prank:S('শশশ… একটা মজা হবে!'),
+poke:S('ভাই, Game নষ্ট করলি কেন?|এই! Pause দেওয়া যায় না!|তোর জন্য Match হারলাম!'),pokeJ:S('ভাই, Game নষ্ট করলে কেন?|এই! Pause দেওয়া যায় না!|তোমার জন্য Match হারলাম!'),
+wake:S('আরে! স্বপ্নে বিয়ের Stage-এ ছিলাম!|ঘুমের মধ্যে Ranked Match চলছিল!'),wakeJ:S('আরে! স্বপ্নে বিয়ের Stage-এ ছিলাম!|ভাই, তুমি আমার Match মিস করালে!'),
+fight:S('Pillow Attack! Gaming Skill দেখাই!|বিয়ের আগেই যুদ্ধ!'),group:S('বিয়ের Menu-তে Biryani রাখতেই হবে!|আজকে Tournament হবে নাকি?')},
+{chaos:S('ভাই, আমার মাথায় একটা Idea আসছে!|আমি কী করতে যাচ্ছি নিজেও জানি না!|Experiment শুরু হচ্ছে, সাবধান!|হঠাৎ মনে হচ্ছে নাচতে ইচ্ছা করছে!|আজকে কিছু একটা ঘটবেই!|আমি Normal আছি, সত্যি বলছি!|Physics-এর Formula গানে গাইব ভাবছি!'),
+study:S('পড়া শুরু করব… কোন বিষয়টা যেন?|বই উল্টো ধরে আছি, Perspective বদলাচ্ছি!'),sleepy:S('ঘুমাব নাকি Universe নিয়ে ভাবব?|চোখ বন্ধ, কিন্তু মাথা Active!'),
+casual:S('আজকে Sunset-টা Movie-র মতো ছিল।|কাল সকালে উঠে Marathon দৌড়াব… মনে হয়।|বাইরে কুকুরটা আজকে Serious Mood-এ।|রুমের Fan-টা কি আজকে একটু বেশি ঘুরছে?|জানালা দিয়ে চাঁদটা Suspicious দেখাচ্ছে।'),
+funny:S('আমি ভবিষ্যৎ থেকে এসেছি, Wi-Fi ভালো ছিল না।|আমার Next Move আমারও Surprise!'),happy:S('আজকে কেন জানি খুব ভালো লাগছে!'),angry:S('আজকে মেজাজ ঠিক নেই… কারণ জানি না!'),
+prank:S('Experiment নম্বর ৪২ শুরু!'),poke:S('ভাই, আমার Concentration গেল!|এই Timeline-এ এটা Allowed না!'),pokeJ:S('ভাই, আমার Concentration গেল!|তুমি কি Time Traveller?'),
+wake:S('ভূমিকম্প নাকি?|আমি তো ভবিষ্যতে ছিলাম!'),wakeJ:S('ভূমিকম্প নাকি?|তুমি কি Alarm?'),
+mreply:S('বিয়ের আগে একটা Time Machine বানাই?|বিয়ে করলে Wi-Fi Password শেয়ার করতে হবে, ভাবা দরকার!|বিয়েতে Drone দিয়ে ফুল ছিটাব!'),
+fight:S('Pillow-এর Physics জানি আমি!|Plot Twist — Pillow Fight!'),group:S('আজকে Aliens আসবে ভাবছি।|সবাই মিলে একটা Band বানালে কেমন হয়?'),
+scare:S('ভূত? আমি তো Ghost-এর Friend!'),react:S('এটাই তো Plot Twist!|ভাই, এটা Script-এ ছিল না!')},
+{int0:S('ভাই, পড়াশোনা অনেক হলো, একটু আড্ডা দিই!|Manik ভাই, আপনার বইয়ের ভেতর ভূত আছে!|ভাই, এত পড়লে Book-ই বিরক্ত হবে!'),
+int1:S('ভাই, Game Pause দিন, জরুরি কথা!|ভাই, Wi-Fi কেটে দিলাম, হা হা!|Maruf ভাই, আপনার বিয়ের Proposal এসেছে!'),int2:S('ভাই, আজকে কী Experiment করছেন?|Sourov ভাই, Alien-দের Message এসেছে!'),
+prank:S('এই যে ভাই, একটু এদিকে আসুন!|আপনাদের সাথে একটা মজা আছে!|ভাই, ভয় পাবেন না!|আজকে রুমে শান্তি থাকতে দেব না!|চুপ! একটা Plan আছে!'),
+wakeUp:S('ভাই, উঠুন! আগুন লেগেছে!|উঠুন ভাই, সকাল হয়ে গেছে!|আপনি Snore করছিলেন, Record করে রাখছি!'),
+ghost:S('বু-উ-উ! আমি ভূত!|আজকে রাতে ভূত আসবে, সাবধান!'),hide:S('কে আমার Pillow নিল?|ভাই, আপনার Charger কোথায় রাখছি মনে নেই!'),
+casual:S('সবাই বাইরে আসুন, আড্ডা হবে!|ভাই, চা খাবেন?|আজকে রুমে Wi-Fi Speed ভালো!|ভাই, Canteen-এ কিছু খেতে যাবেন?|আজকের দিনটা কেমন গেল?'),
+funny:S('আমি Innocent, সত্যি!|আমার Plan কখনো Fail করে না… মাঝে মাঝে করে।|ভাই, এটা শুধু মজা!|আমি Junior, তাই Blame আমার ঘাড়ে!|আমি চুপ থাকলে বুঝবেন Plan চলছে!'),happy:S('হা হা হা! দারুণ হয়েছে!|আজকে সবচেয়ে মজার দিন!'),
+angry:S('আমার Pillow ফেরত দিন!|এটা Cheating, ভাই!'),sleepy:S('ঘুম আসছে, কিন্তু Prank-এর Plan চলছে।|একটু ঘুমাই, তারপর ধামাকা!'),
+study:S('পড়ব? কাল দেখা যাবে!|Book খুললে ঘুম আসে ভাই!'),chaos:S('আজকে শান্তি নেই, শুধু আনন্দ!|Chaos is my Hobby!'),
+poke:S('আরে! আমাকে ধরলেন কেন!|ভাই, এটা তো শুধু মজা ছিল!'),wake:S('আরে ভাই! আমি তো শুধু একটু ঘুমাচ্ছিলাম!'),
+tease:S('ভাই, আপনি তো দেখি সিরিয়াস টাইপ!|ভাই, আজকে আপনি Hero না Zero?'),argue:S('এটা Prank ছিল, সিরিয়াস না ভাই!|ভাই, Sense of Humour কই?'),
+mreply:S('ভাই, বিয়ের দাওয়াতে আমি Photographer!|আমি বিয়েতে DJ হব!'),react:S('হাহা! Best Scene!|আরেকবার করব নাকি?'),scare:S('ওরে বাবা! আমিও ভয় পেলাম!'),
+fight:S('আজকে Pillow Fight!|আক্রমণ!!!|এই নাও Pillow Bomb!'),group:S('আজকে রাতে সবাই মিলে Movie দেখবেন?|Midnight Biryani Plan কেমন?'),help:S('ভাই, চা বানাব?')}];
+/* ---------- state ---------- */
+const SND={master:true,music:true,voice:true,sfx:true,vol:.6};
+const H={decide:null,start:null};let mode=0,paused=false,t=0,dayMin=19*60+30,scene=null,sceneCD=8,evT=RND(5,12),chain=0,sel=-1,tk=0,sfxT=1,lastEv=[],lbT=0;
+const SELMAP={0:0,1:1,2:2,4:3},V=new THREE.Vector3(),OUT=new Array(15).fill(0);
+const feed=document.getElementById('feed'),lb=document.getElementById('lb'),bubs=document.createElement('div');bubs.id='bubbles';stage.appendChild(bubs);
+const PILG=new THREE.BoxGeometry(.85,.2,.5),PILM=new THREE.MeshStandardMaterial({color:'#fffaf0',roughness:.9});
+const A=resList.map((r,k)=>{const a={k,r,P:r.P,R:r.P.root,i:r.i,x:0,z:0,yaw:0,act:'nothing',mode:'idle',tx:0,tz:0,clock:0,dur:0,legs:0,stuck:0,idle:0,socT:RND(8,20),hist:[],seen:[],cur:new Array(15).fill(0),ph:Math.random()*6,by:0,tilt:0,anim:null,fixed:false,ready:false,moving:false,faceP:null,pf:0};
+ const pm=new THREE.Mesh(PILG,PILM);pm.position.set(0,-.55,.15);pm.rotation.x=.3;pm.visible=false;a.P.elbR.add(pm);a.pil=pm;return a});
+const BUB=A.map((a,k)=>{const el=document.createElement('div');el.className='bub';el.style.setProperty('--c',COL[k]);el.innerHTML='<b>'+NM[k]+'</b><span></span>';bubs.appendChild(el);return{el,sp:el.lastChild,txt:'',n:0,sh:-1,end:0,on:false}});
+const initStats=a=>{a.st={hap:RND(45,75),en:RND(55,85),sl:RND(10,35),bor:RND(15,45),soc:RND(35,65),ang:RND(0,10)};a.cnt={sleep:0,game:0,mis:0,pr:0,marry:0,talk:0,un:0,act:0,lazy:0,help:0}};
+/* ---------- audio (generated, starts only after a user gesture) ---------- */
+let AC,mg,armed=false,mTimer=0;
+const arm=()=>{armed=true;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();mg=mg||AC.createGain();mg.gain.value=SND.vol;mg.connect(AC.destination);AC.resume()}catch(e){armed=false}ensureMusic()};
+addEventListener('pointerdown',arm,{once:true});addEventListener('keydown',arm,{once:true});
+function tone(f,d,ty='sine',v=.15,f2){if(!armed||!SND.master)return;const c=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,c);if(f2)o.frequency.exponentialRampToValueAtTime(f2,c+d);g.gain.setValueAtTime(v,c);g.gain.exponentialRampToValueAtTime(.001,c+d);o.connect(g);g.connect(mg);o.start(c);o.stop(c+d+.02)}
+function noise(d,v,fq){if(!armed||!SND.master)return;const c=AC.currentTime,n=Math.max(1,AC.sampleRate*d|0),b=AC.createBuffer(1,n,AC.sampleRate),da=b.getChannelData(0);for(let i=0;i<n;i++)da[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=fq;g.gain.setValueAtTime(v,c);g.gain.exponentialRampToValueAtTime(.001,c+d);s.connect(f);f.connect(g);g.connect(mg);s.start(c)}
+function sfx(n){if(!SND.sfx)return;switch(n){case'step':noise(.05,.12,500);break;case'type':tone(1500+Math.random()*600,.03,'square',.03);break;case'snore':tone(110,.9,'sawtooth',.05,70);break;case'thud':noise(.14,.4,260);break;case'laugh':for(let i=0;i<4;i++)setTimeout(()=>tone(330+i*25,.1,'sawtooth',.06,420),i*120);break;case'cheer':[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.1),i*90));break;case'boing':tone(250,.3,'sine',.15,800);break;case'whoosh':noise(.2,.12,1500);break;case'dark':tone(120,.8,'sine',.12,60)}}
+const blip=k=>{tone([220,170,260,300][k],.05,'triangle',.05);setTimeout(()=>tone([260,200,300,340][k],.05,'triangle',.04),70)};
+function ensureMusic(){if(mTimer||!armed||!SND.master||!SND.music||paused)return;const P=[262,294,330,392,440,523,587];let n=0;const L=()=>{if(!armed||!SND.master||!SND.music||paused){mTimer=0;return}tone(PICK(P)*(Math.random()<.2?2:1),.4,'triangle',.045);if(n++%4===0)tone(131,.5,'sine',.06);mTimer=setTimeout(L,480/(1+mode*.4))};L()}
+/* ---------- feed / bubbles ---------- */
+const clock=()=>{const m=dayMin|0;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function logS(txt,cls){const d=document.createElement('div');if(cls)d.className=cls;const tm=document.createElement('time');tm.textContent=clock();d.append(tm,' – '+txt);feed.insertBefore(d,feed.firstChild);while(feed.children.length>60)feed.removeChild(feed.lastChild)}
+function say(a,text,d,cat){const b=BUB[a.k];if(!b.on&&BUB.filter(x=>x.on).length>=3)return false;b.txt=(EMO[cat]?EMO[cat]+' ':'')+text;b.n=0;b.sh=-1;b.on=true;b.end=t+Math.max(2,d)+text.length*.03;b.el.classList.add('show');logS(NM[a.k]+': '+text,'dl');a.cnt.talk++;if(cat==='marriage')a.cnt.marry++;if(SND.voice)blip(a.k);return true}
+function updBub(dt){const w=stage.clientWidth,h=stage.clientHeight;for(const a of A){const b=BUB[a.k];if(!b.on)continue;if(t>b.end){b.on=false;b.el.classList.remove('show');continue}if(!paused)b.n+=dt*40;const n=Math.min(b.txt.length,b.n|0);if(n!==b.sh){b.sh=n;b.sp.textContent=b.txt.slice(0,n)}a.P.head.getWorldPosition(V);V.y+=.75;V.project(camera);b.el.style.visibility=V.z>1?'hidden':'visible';b.el.style.transform='translate('+((V.x*.5+.5)*w)+'px,'+((-V.y*.5+.5)*h)+'px) translate(-50%,-100%)'}}
+function line(sp,c,tg){const L=LN[sp.k];let key=c;if(tg&&tg.k===3&&sp.k<3&&(L[c+'J']||SH[c+'J']))key=c+'J';const pool=L[key]||L[c]||SH[key]||SH[c]||L.casual;let s=PICK(pool);for(let n=0;n<5&&sp.seen.includes(s);n++)s=PICK(pool);sp.seen.push(s);if(sp.seen.length>14)sp.seen.shift();return s}
+/* ---------- movement / placement ---------- */
+function wander(a){for(let n=0;n<30;n++){const x=RND(-8.8,8.8),z=RND(-11.2,11.2);if(resBlocked(x,z,-1))continue;let ok=true;for(let k=3;k<=10;k++)if(resBlocked(a.x+(x-a.x)*k/10,a.z+(z-a.z)*k/10,-1)){ok=false;break}if(ok)return{x,z}}return{x:a.x,z:a.z}}
+function nearFree(cx,cz,ang){for(const r of [1.5,2,2.6,3.2])for(const o of [0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,Math.PI]){const x=cx+Math.sin(ang+o)*r,z=cz+Math.cos(ang+o)*r;if(!resBlocked(x,z,-1))return{x,z}}return{x:0,z:RND(-3,3)}}
+function place(a){if(!(a.mode==='do'||(a.mode==='scene'&&a.fixed)))return null;if(a.act==='sleep'&&!(a.sleepSit>0)){const b=stations[a.i].bed,h=RES_HEAD[a.i];return{x:b[0]-h[0]*1.2,y:1.3,z:b[1]-h[1]*1.2,yaw:Math.atan2(-h[0],-h[1]),tilt:-Q}}
+ if(a.act==='study'||a.act==='game'){const s=resSpot(a.r,'study');return{x:s.x-Math.sin(s.yaw)*.15,y:-.73,z:s.z-Math.cos(s.yaw)*.15,yaw:s.yaw,tilt:0}}
+ if(a.act==='sit'||a.act==='phone'||(a.act==='sleep'&&a.sleepSit>0)){const s=RES_SIT[a.i];return{x:s.x-Math.sin(s.yaw)*.15,y:-.82,z:s.z-Math.cos(s.yaw)*.15,yaw:s.yaw,tilt:0}}return null}
+function mv(a,dt,own){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);a.moving=false;if(d<.02)return d;const sp=Math.min((mode===2?2.6:2.1)*dt,d);let nx=a.x+dx/d*sp,nz=a.z+dz/d*sp;
+ for(const b of A){if(b===a||b.fixed||(b.mode==='do'&&SEATED[b.act]))continue;const ox=nx-b.x,oz=nz-b.z,dd=Math.hypot(ox,oz);if(dd<.8&&dd>.001){nx+=ox/dd*(.8-dd)*.4;nz+=oz/dd*(.8-dd)*.4}}
+ const was=resBlocked(a.x,a.z,own),fr=(p,q)=>!resBlocked(p,q,own)||was;
+ if(fr(nx,nz)){a.x=nx;a.z=nz;a.stuck=0;a.moving=true}else if(fr(nx,a.z)){a.x=nx;a.moving=true;a.stuck+=dt*.5}else if(fr(a.x,nz)){a.z=nz;a.moving=true;a.stuck+=dt*.5}else a.stuck+=dt;
+ if(a.moving){let df=Math.atan2(dx,dz)-a.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));a.yaw+=df*Math.min(1,dt*8);a.ph+=dt*7;const c=a.ph/Math.PI|0;if(c!==a.pf){a.pf=c;if(Math.random()<.5)sfx('step')}}return d}
+/* ---------- individual decisions ---------- */
+function decide(a){if(H.decide&&H.decide(a))return;const s=a.st,w=ACTS.map((n,j)=>{let v=PW[a.k][j];
+ if(n==='sleep')v*=Math.min(3,.1+s.sl/30+(100-s.en)/60)*(nightMode?1.6:1)*(s.sl<20?.15:1);if(n==='study')v*=Math.max(.2,1.2-s.bor/90);if(n==='game')v*=1+s.bor/60;
+ if(n==='dance')v*=.5+s.hap/50;if(n==='exercise')v*=s.en/55;if(n==='walk'||n==='phone')v*=1+s.bor/80;
+ if(a.hist.slice(-3).includes(n))v*=.2;if(n===a.act)v*=.05;return v*(.6+Math.random()*(mode?1.6:.8))});
+ let r=Math.random()*w.reduce((p,c)=>p+c,0),j=0;while(j<w.length-1&&(r-=w[j])>0)j++;startAct(a,ACTS[j])}
+function startAct(a,act){if(H.start)act=H.start(a,act)||act;a.hist.push(act);if(a.hist.length>6)a.hist.shift();a.cnt.un++;a.act=act;a.mode='move';a.stuck=0;a.legs=2+(Math.random()*3|0);a.anim=null;const d=DUR[act];a.dur=RND(d[0],d[1])*[1,.75,.5][mode];
+ let p;if(act==='study'||act==='game'){const c=stations[a.i].chair;p={x:c[0],z:c[1]}}else if(act==='sleep'||act==='sit'||act==='phone')p=RES_SIT[a.i];else if(act==='eat'||act==='drink')p={x:-6.3,z:-8.2};else p=wander(a);a.tx=p.x;a.tz=p.z;logS(NM[a.k]+' '+VERB[act]+'.')}
+const faceFor=a=>a.act==='study'||a.act==='game'?resSpot(a.r,'study').yaw:(a.act==='sit'||a.act==='phone'||a.act==='sleep')?RES_SIT[a.i].yaw:(a.act==='eat'||a.act==='drink')?-Q:null;
+function step(a,dt){a.moving=false;
+ if(a.mode==='idle'){a.idle-=dt;if(a.idle<=0)decide(a)}
+ else if(a.mode==='move'){const d=mv(a,dt,a.act==='walk'?-1:a.i);if(d<(a.act==='walk'?.3:.5)){if(a.act==='walk'){if(--a.legs>0){const p=wander(a);a.tx=p.x;a.tz=p.z}else decide(a)}else{a.mode='do';a.clock=0;a.x=a.tx;a.z=a.tz;const f=faceFor(a);if(f!=null)a.yaw=f}}else if(a.stuck>1.5)decide(a)}
+ else if(a.mode==='do'){a.clock+=dt;if(a.clock>a.dur)decide(a)}
+ else if(!a.fixed){const d=mv(a,dt,-1);if(d<.35||a.stuck>1.5)a.ready=true;if(a.ready&&!a.moving&&a.faceP)a.yaw=Math.atan2(a.faceP.x-a.x,a.faceP.z-a.z)}
+ if(a.mode!=='scene'&&!paused){a.socT-=dt;if(a.socT<=0){a.socT=RND(...[[6,14],[4,8],[2,4]][mode]);if(Math.random()<Math.min(.95,.8*PS[a.k]*(mode+1)*.7)&&!(a.mode==='do'&&a.act==='sleep'&&Math.random()<.85))social(a)}}}
+/* ---------- scene (interaction) engine ---------- */
+const B=(s,c,t,d,o)=>Object.assign({s,c,t,d},o);
+const grp=(P,cat,an,n)=>{const r=[];for(let i=0;i<n;i++)r.push(B(i%P.length,cat,(i+1)%P.length,2.8,{an}));return r};
+const TOP=[S('ক্ষুধা লেগেছে, আজকে রাতে কী খাওয়া যায়?|Biryani হলে ভালো হয়!|বাজেট তো মাসের শেষ, Egg Curry-তেই চলবে।|ঠিক আছে, Dining-এ গিয়ে দেখি আজকে কী আছে।|Dining-এর খিচুড়ি খেয়ে কাল আবার Regret!'),
+S('Current গেল নাকি?|Hall-এ এটা তো Daily Routine!|Phone-এর Charge মাত্র ১০%!|Power Bank কার কাছে আছে?|Emergency Light নাই, Mobile Torch-ই ভরসা।'),
+S('কালকের Class-এ Attendance আছে নাকি?|Sir তো আজকে Quiz নেবেন বলেছিলেন!|আরে, Syllabus-ই তো শেষ হয়নি!|Last Night Study-ই আমাদের Culture।|Result যা হয় হোক, আগে ঘুম।'),
+S('আজকে গরমটা অসহ্য!|Fan ফুল স্পিডে, তবু ঘেমে যাচ্ছি।|বৃষ্টি হলে ভালো হতো, চা-ও জমত।|বৃষ্টিতে ভিজে ক্যাম্পাসে হাঁটব নাকি?|Fever হলে কে দেখবে?'),
+S('Wi-Fi-এর Speed আজকে কত?|Ping দেখি… ৩০০! এটা Wi-Fi না, কচ্ছপ।|ডেটা শেষ, Hotspot লাগবে।|Password-টা কী? Reels না, Study করব!|Study করবে! হাহা, বিশ্বাস করলাম।'),
+S('এই Friday-তে কোথাও ঘুরতে গেলে কেমন হয়?|চলো, Cox\'s Bazar!|পকেটে টাকা কই? Campus Tour-ই যথেষ্ট।|তাহলে Chai Stall Tour!|Deal! সবাই যাব।'),
+S('রাত ২টা বাজে, কেউ ঘুমাবে না?|ঘুম আসে না, Brain Active।|Brain-কে Shutdown দেওয়ার Button কই?|Warm Milk খেলে নাকি ঘুম আসে।|দুধ নাই, চা-ই চলুক।'),
+S('রুমটা কী অবস্থা! কে গোছাবে?|আজকে Roster-এ কার নাম?|Roster তো ৩ মাস আগে হারিয়ে গেছে।|তাহলে আজকে Everyone Clean!|ঠিক আছে, ৫ মিনিটের Cleaning Mission শুরু!'),
+S('পাশ করে কী করব ভাবছি।|Software Engineer হব, Google-এ Job!|আগে Internship তো পাই।|LinkedIn-এ Profile বানানো হয়েছে?|Profile-এ Skill অনেক, Reality-তে কম।'),
+S('গতকালের ম্যাচটা দেখেছ?|শেষ ওভারে তো Heart Attack!|Bangladesh জিতলে আজকে Treat!|আর হারলে? তাও Treat — দুঃখ ভাগ করতে!|এই Logic-টাই Best।'),
+S('একটা Joke বলি?|বলো বলো।|Programmer ঘুমাল না কেন? Bug ছিল!|হাহা! এটা Old, কিন্তু Still Funny।'),
+S('চা খেতে ইচ্ছা করছে।|Tapri-তে যাওয়া যায় এখন?|বাইরে ঠান্ডা, কিন্তু চায়ের আড্ডা Worth it।|Sugar কম, Story বেশি!'),
+S('মাসের শেষ, Wallet-এ শুধু Receipt।|Bkash-এ ১০০ টাকা আছে কার?|Send Money, পরে Return — Promise!|এই Promise-টা Terms & Conditions ছাড়া।'),
+S('Hall-এর Dining-এর খাবারে Review দিই?|এক Star, শুধু ভাতের জন্য।|আজকে ডিম ছিল, উন্নতি হচ্ছে!|ডিমের সাইজ দেখেছ? Magnifying Glass লাগে।'),
+S('Project-এর Deadline কবে যেন?|পরশু! আজকে Start করলেই হবে।|আজকে Start? আগে Title ভাবি।|Title ভাবতে ভাবতেই তো রাত শেষ!'),
+S('কাল ভোরে উঠে Gym-এ যাব!|এই কথা গত সপ্তাহেও শুনেছি।|এবার Alarm ৫টা, সত্যি!|Alarm বাজবে, আর Snooze-ও বাজবে।')];
+const BEATS={
+talk:P=>{const T=PICK(TOP);return[...T.map((x,i)=>B(i%2,0,1-i%2,3.2,{txt:x})),B(1,'react',0,2.5,{an:'laugh'})]},
+chat:P=>[B(0,'casual',1,3),B(1,'casual',0,3),B(0,'funny',1,2.8,{an:'laugh'}),B(1,'react',0,2.5,{an:'laugh'})],
+interrupt:P=>[B(0,P[0].k===3?'int'+P[1].k:'prank',1,3),B(1,'poke',0,3,{fx:'ann'}),B(0,'funny',1,2.6,{an:'laugh'}),B(1,'angry',0,2.5)],
+marriage:P=>[B(0,'marriage',1,3),B(1,'mreply',0,3),B(0,'marriage',1,3),B(1,'react',0,2.5,{an:'laugh'}),B(0,'funny',1,2.5,{an:'laugh'})],
+wake:P=>[B(0,P[0].k===3?'wakeUp':'prank',1,3),B(1,'wake',0,3,{fx:'wake'}),B(0,'funny',1,2.5,{an:'laugh'})],
+ghost:P=>[B(0,P[0].k===3?'ghost':'prank',1,2.6,{fx:'dark'}),B(1,'scare',0,2.6,{sa:'scare',fx:'light'}),B(0,'funny',1,2.5,{an:'laugh'})],
+hide:P=>[B(0,P[0].k===3?'hide':'prank',1,3),B(1,'poke',0,3),B(0,'funny',1,2.5,{an:'laugh'})],
+tease:P=>[B(0,'tease',1,3),B(1,'argue',0,3),B(0,'tease',1,2.6),B(1,'react',0,2.5,{an:'laugh'})],
+argue:P=>[B(0,'angry',1,2.8),B(1,'argue',0,2.8),B(0,'argue',1,2.8),B(1,'funny',0,2.5,{an:'laugh'})],
+surprise:P=>[B(0,'chaos',1,3),B(1,'react',0,2.8),B(0,'chaos',1,3,{sa:'dance'}),B(1,'react',0,2.5,{an:'laugh',wa:'laugh'})],
+help:P=>[B(0,'help',1,3,{sa:'drink'}),B(1,'react',0,2.6)],
+exercise:P=>[B(0,'chaos',1,2.8,{an:'exercise'}),B(1,'react',0,2.8,{an:'exercise'}),B(0,'happy',1,3,{an:'exercise'})],
+dance:P=>[...grp(P,'chaos','dance',2),...grp(P,'happy','dance',2),B(0,'react',1,2.5,{an:'cheer'})],
+groupchat:P=>[...PICK(TOP).map((x,i)=>B(i%P.length,0,(i+1)%P.length,3,{txt:x,an:'stand'})),...grp(P,'group','stand',2),B(0,'funny',1,2.5,{an:'laugh'})],
+celebrate:P=>[...grp(P,'happy','cheer',4)],
+fight:P=>{const r=[];for(let n=0;n<4;n++){const at=n%2,df=1-at;r.push(B(at,'fight',df,1.7,{sa:'swing',ta:n%3===1?'dodge':'hit',an:'stand',wa:'laugh'}));r.push(B(df,'hit',at,1.6,{sa:n%3===1?'laugh':'hit',an:'laugh',wa:'laugh',fx:'thud'}))}if(P.length>2){for(let n=0;n<3;n++){const at=2+(n%(P.length-2)),df=n%2;r.push(B(at,'fight',df,1.7,{sa:'swing',ta:'hit',an:'stand',wa:'laugh'}));r.push(B(df,'hit',at,1.6,{sa:'hit',an:'laugh',wa:'laugh',fx:'thud'}))}}r.push(B(0,'funny',1,2.6,{an:'laugh'}));return r}};
+const FIX=['talk','interrupt','wake','marriage','chat','ghost','hide','tease','argue','surprise','help'],GRP=['dance','groupchat','celebrate','fight'];
+const TE={interrupt:{ang:16,hap:-5},wake:{ang:14,sl:-25},ghost:{ang:8,hap:-4},hide:{ang:12},tease:{ang:8},argue:{ang:6},marriage:{hap:-2},help:{hap:6,en:4}},GE={fight:{hap:12,en:-15},dance:{hap:12,en:-10},celebrate:{hap:15},exercise:{en:-12,hap:4}};
+const bump=(a,o)=>{for(const k in o)a.st[k]=Math.max(0,Math.min(100,a.st[k]+o[k]))};
+function go(kind,ids){ids=[...new Set(ids)];if(scene||ids.some(k=>A[k].mode==='scene')||ids.length<2)return false;
+ const P=ids.map(k=>A[k]),tg=P[1],fix=FIX.includes(kind)&&tg.mode==='do'&&!!SEATED[tg.act]&&!(kind==='surprise'&&tg.act==='sleep'&&false),bt=BEATS[kind](P);
+ if(kind==='wake'&&!(fix&&tg.act==='sleep'))return false;
+ const spots=[];
+ if(FIX.includes(kind)||kind==='exercise'){const pl=fix?place(tg):null,cx=pl?pl.x:tg.x,cz=pl?pl.z:tg.z,ang=Math.atan2(P[0].x-cx,P[0].z-cz);spots[0]=nearFree(cx,cz,ang);spots[1]={x:cx,z:cz};for(let i=2;i<P.length;i++)spots[i]=nearFree(cx,cz,ang+(i%2?1.6:-1.6))}
+ else{let cx=0,cz=RND(-3,3);const n=P.length,rr=kind==='fight'?.95:1.6;for(let q=0;q<40;q++){const x=RND(-3,3),z=RND(-6,6);let ok=true;for(let i=0;i<n;i++)if(resBlocked(x+Math.sin(i*6.283/n)*rr,z+Math.cos(i*6.283/n)*rr,-1))ok=false;if(ok){cx=x;cz=z;break}}
+  P.forEach((a,i)=>{const an=kind==='fight'?(i===0?0:i===1?Math.PI:i===2?Q:-Q):i*6.283/n,r=kind==='fight'&&i>1?2.7:rr;spots[i]={x:cx+Math.sin(an)*r,z:cz+Math.cos(an)*r}})}
+ P.forEach((a,i)=>{a.mode='scene';a.anim=null;a.faceP=null;a.fixed=(i===1&&fix&&FIX.includes(kind));a.ready=a.fixed;a.stuck=0;if(!a.fixed){a.tx=spots[i].x;a.tz=spots[i].z}if(kind==='fight')a.pil.visible=true});
+ scene={kind,P,bt,i:-1,t:0,st:'gather',to:0,dark:false};const k0=P[0].k;
+ if(['interrupt','wake','ghost','hide'].includes(kind)){P[0].cnt.pr++;P[0].cnt.mis+=2}else if(['tease','argue','fight'].includes(kind))P[0].cnt.mis++;else if(kind==='surprise')P[0].cnt.un+=3;else if(kind==='help')P[0].cnt.help++;
+ logS(KT[kind]?NM[k0]+' '+KT[kind]+' '+NM[P[1].k]+'.':GT[kind]);if(GT[kind])showToast(GT[kind]);return true}
+function nextBeat(){const sc=scene;sc.i++;const b=sc.bt[sc.i];if(!b)return endScene();sc.t=b.d;
+ sc.P.forEach((a,j)=>{if(a.fixed)return;a.anim=j===b.s?(b.sa||b.an||'talk'):j===b.t&&b.ta?b.ta:j>1?(b.wa||b.an||'stand'):(b.an||'stand');a.faceP=sc.kind==='fight'||GRP.includes(sc.kind)?sc.P[j===b.s?b.t:b.s]:sc.P[j===0?1:0]});
+ const sp=sc.P[b.s],tgt=sc.P[b.t];say(sp,b.txt||line(sp,b.c,tgt),b.d,b.c==='hit'?'hit':b.c==='fight'?'fight':b.c==='int0'||b.c==='int1'||b.c==='int2'?'prank':b.c);
+ const an=sp.anim;if(an==='laugh')sfx('laugh');else if(an==='cheer'||an==='dance')sfx('cheer');else if(an==='swing')sfx('whoosh');else if(an==='scare')sfx('boing');
+ if(b.fx==='dark'){roomLights.forEach(l=>l.visible=false);sc.dark=true;sfx('dark');showToast('💡 লাইট অফ!')}if(b.fx==='light'){if(lightsOn)roomLights.forEach(l=>l.visible=true);sc.dark=false}
+ if(b.fx==='thud')sfx('thud');if(b.fx==='ann')bump(tgt,{ang:6});if(b.fx==='wake'){tgt.fixed=false;tgt.ready=true;tgt.faceP=sp;sp.cnt.mis++}}
+function endScene(){const sc=scene;if(!sc)return;if(sc.dark&&lightsOn)roomLights.forEach(l=>l.visible=true);
+ sc.P.forEach((a,i)=>{a.anim=null;a.faceP=null;a.pil.visible=false;bump(a,{soc:10,bor:-12,hap:5});if(GRP.includes(sc.kind)||sc.kind==='exercise')bump(a,GE[sc.kind]||{});else if(i===1)bump(a,TE[sc.kind]||{});else if(i===0)bump(a,{hap:8});
+  if(a.fixed){a.fixed=false;a.mode='do'}else{a.mode='idle';a.idle=RND(.5,2.5)}});scene=null;sceneCD=[4,2.5,1][mode]*RND(.7,1.4)}
+function sceneUpd(dt){if(!scene)return;const sc=scene;if(sc.st==='gather'){sc.to+=dt;if(sc.P.every(a=>a.ready)||sc.to>11){sc.st='play';nextBeat()}}else{sc.t-=dt;if(sc.t<=0)nextBeat()}}
+function social(a,force){if(scene||(sceneCD>0&&!force))return false;const o=A.filter(b=>b!==a&&b.mode!=='scene');if(o.length<1)return false;const tg=PICK(o),ta=tg.mode==='do'?tg.act:'',E=a.k===3;let pool;
+ if(ta==='sleep')pool=[['wake',3],['ghost',E?2:.5]];else if(ta==='study'||ta==='game')pool=[['interrupt',E?5:1.5],['hide',E?2:.5],['talk',1.5],['surprise',a.k===2?3:.5]];
+ else pool=[['talk',7],['chat',1],['tease',2],['argue',1.2],['surprise',a.k===2?4:.6],['help',a.k===0?2:.4],['ghost',E?1.5:.2],['fight',mode?1.2:.3],['dance',mode?1.5:.4],['groupchat',1],['exercise',a.k===2?1.5:.3]];
+ if(a.k===1)pool.push(['marriage',ta==='sleep'?0:5]);let r=Math.random()*pool.reduce((p,c)=>p+c[1],0),kind=pool[0][0];for(const [n,w] of pool){if((r-=w)<=0){kind=n;break}}
+ let ids=[a.k,tg.k];if(GRP.includes(kind)){const rest=SHUF(o.filter(b=>b!==tg)).map(b=>b.k),m=kind==='fight'?(Math.random()<(mode?.7:.4)?1:0)+(Math.random()<.3?1:0):mode?2:Math.random()<.5?1:0;ids=ids.concat(rest.slice(0,m))}
+ return go(kind,ids)}
+/* ---------- random event engine ---------- */
+const ALL=()=>SHUF([0,1,2,3]),oth=k=>PICK([0,1,2,3].filter(x=>x!==k));
+const EVS={groupDance:()=>go('dance',ALL()),pillowFight:()=>go('fight',(Math.random()<.5?[3,oth(3)]:ALL()).concat(ALL()).slice(0,2+(Math.random()<.6?1:0)+(Math.random()<.3?1:0))),
+argue:()=>{const a=PICK([0,1,2,3]);return go('argue',[a,oth(a)])},gameCelebrate:()=>{const m=A[1];m.act==='game'&&m.st.hap<95&&bump(m,{hap:15});showToast('🎮 Maruf won a match!');return go('celebrate',[1,...SHUF([0,2,3])])},
+studyInterrupt:()=>go('interrupt',[3,A[0].act==='study'?0:oth(3)]),marriageTalk:()=>go('marriage',[1,oth(1)]),groupChat:()=>go('groupchat',ALL()),
+prank:()=>social(A[3],true),ebrahimChaos:()=>{chain=2;showToast('😈 Ebrahim starts chaos!');return social(A[3],true)},sourovSurprise:()=>{showToast('🌀 Sourov is up to something…');return go('surprise',[2,...SHUF([0,1,3])])},
+celebration:()=>go('celebrate',ALL()),exercise:()=>go('exercise',[2,oth(2)]),music:()=>{showToast('🎵 Random music moment!');return go('dance',SHUF([0,1,2,3]).slice(0,2+(Math.random()<.5?1:0)))},
+wakeSomeone:()=>{const s=A.find(a=>a.mode==='do'&&a.act==='sleep');return s?go('wake',[oth(s.k),s.k]):false},
+drowsy:()=>{const a=PICK(A.filter(x=>x.mode!=='scene'&&x.act!=='sleep'));if(!a)return false;say(a,line(a,'sleepy'),3,'sleepy');bump(a,{sl:40});startAct(a,'sleep');return true}};
+function trigger(name){if(name==='random'){const c=Object.keys(EVS).filter(n=>!lastEv.slice(-3).includes(n));name=PICK(SHUF(c))}let ok=EVS[name]();if(!ok&&name!=='random'){for(const n of SHUF(Object.keys(EVS))){if(EVS[n]()){name=n;ok=true;break}}}if(ok){lastEv.push(name);if(lastEv.length>6)lastEv.shift()}return ok}
+function evTick(dt){evT-=dt;if(evT>0)return;if(scene){evT=3;return}evT=[RND(10,28),RND(6,16),RND(3,8)][mode];if(Math.random()<[.12,.07,.03][mode])return;trigger('random')}
+/* ---------- rendering of poses ---------- */
+function tp(an,t,o){let hl=0,hr=0,kl=0,kr=0,sl=0,sr=0,el=-.15,er=-.15,hx=0,zl=0,zr=0,hy=0,dy=0,tl=0,rl=0;const s=Math.sin(t),M=Math.max;
+ switch(an){
+ case'walk':hl=s*.6;hr=-s*.6;kl=M(0,-s)*.9;kr=M(0,s)*.9;sl=-s*.5;sr=s*.5;el=er=-.35;break;
+ case'study':hl=hr=-Q;kl=kr=Q;sl=sr=-1.05;el=-.55+Math.sin(t*9)*.06;er=-.55+Math.cos(t*8)*.06;hx=.15+Math.sin(t*.7)*.05;break;
+ case'game':hl=hr=-Q;kl=kr=Q;sl=sr=-1;el=-.8+Math.sin(t*15)*.12;er=-.8+Math.cos(t*13)*.12;hx=.05;hy=Math.sin(t*2)*.08;break;
+ case'sit':hl=hr=-Q;kl=kr=Q;sl=sr=-.35;el=er=-1.3;hx=Math.sin(t*.4)>.75?0:.35;hy=Math.sin(t*.5)*.3;break;
+ case'phone':hl=hr=-Q;kl=kr=Q;sl=-.4;el=-1.3;sr=-1.2;er=-1.9;hx=.5;break;
+ case'sleep':sl=sr=.05;el=er=-.1;break;
+ case'dance':{const w=Math.sin(t*6);dy=Math.abs(w)*.22;hl=w*.45;hr=-w*.45;kl=M(0,w)*.6;kr=M(0,-w)*.6;sl=-2.5+w*.7;sr=-2.5-w*.7;zl=zr=.5;el=er=-.5;hy=Math.sin(t*3)*.5;break}
+ case'exercise':{const c=(Math.sin(t*3)+1)/2;hl=hr=-c*1.1;kl=kr=c*1.9;sl=sr=-c*1.4;dy=-c*.6;tl=c*.15;break}
+ case'eat':sr=-1.2+Math.sin(t*3)*.25;er=-1.9;sl=-.3;el=-1.2;hx=.1+Math.sin(t*3)*.08;break;
+ case'drink':sr=-1.5;er=-2.2;sl=-.2;hx=-.35;break;
+ case'look':hy=Math.sin(t*.9)*.8;hx=Math.sin(t*.5)*.1;sl=sr=-.2;break;
+ case'talk':sr=-.7+Math.sin(t*5)*.4;er=-1.1+Math.sin(t*4)*.3;sl=-.25+Math.sin(t*3.3)*.2;el=-.8;hy=Math.sin(t*1.6)*.25;hx=Math.sin(t*6)*.05;break;
+ case'laugh':hx=-.3+Math.sin(t*18)*.1;tl=-.12+Math.sin(t*18)*.05;dy=Math.sin(t*18)*.03;sl=sr=-.7;el=er=-1.6;break;
+ case'cheer':{const w=Math.abs(Math.sin(t*7));dy=w*.3;sl=sr=-3;zl=zr=.3;hx=-.2;hl=Math.sin(t*7)*.2;hr=-hl;kl=kr=w*.3;break}
+ case'swing':{const w=Math.sin(t*7);sr=-1.4-w*1.4;er=-.4;sl=-.3;tl=w*.2;hl=.3;hr=-.3;hy=-w*.3;break}
+ case'hit':tl=-.35+Math.sin(t*20)*.04;sl=sr=-1.4;el=er=-.8;hx=-.4;dy=.12;break;
+ case'dodge':rl=.35;tl=.1;hl=-.4;hr=.4;dy=Math.abs(Math.sin(t*9))*.18;sl=sr=-.5;break;
+ case'scare':sl=sr=-1.7;el=er=-1.2;hx=-.4;tl=-.25;rl=Math.sin(t*25)*.05;break;
+ default:sl=Math.sin(t*1.2)*.04;sr=-sl;dy=Math.sin(t*2)*.01}
+ o[0]=hl;o[1]=hr;o[2]=kl;o[3]=kr;o[4]=sl;o[5]=sr;o[6]=el;o[7]=er;o[8]=hx;o[9]=zl;o[10]=zr;o[11]=hy;o[12]=dy;o[13]=tl;o[14]=rl}
+function render(a,dt){const R=a.R,P=a.P,p=place(a),k=Math.min(1,dt*(p?5:14)),x=p?p.x:a.x,z=p?p.z:a.z,yw=p?p.yaw:a.yaw;
+ R.position.x+=(x-R.position.x)*k;R.position.z+=(z-R.position.z)*k;a.by+=((p?p.y:0)-a.by)*Math.min(1,dt*6);
+ let dy=yw-R.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));R.rotation.y+=dy*Math.min(1,dt*8);a.tilt+=((p?p.tilt:0)-a.tilt)*Math.min(1,dt*6);
+ let an;if(a.moving)an='walk';else if(a.fixed||a.mode==='do')an=({nothing:'stand',relax:'look',walk:'stand'})[a.act]||(a.act==='sleep'&&a.sleepSit>0?'sit':a.act);else an=a.anim||'stand';
+ if(a.sayT>0&&!a.moving&&a.mode!=='scene'&&a.act!=='sleep'&&(a.mode!=='do'||['sit','nothing','relax','phone'].includes(a.act)))an=a.sayAn;
+ tp(an,a.moving?a.ph:t+a.k*1.7,OUT);const c=a.cur,kk=Math.min(1,dt*10);for(let i=0;i<15;i++)c[i]+=(OUT[i]-c[i])*kk;
+ P.hipL.rotation.x=c[0];P.hipR.rotation.x=c[1];P.kneeL.rotation.x=c[2];P.kneeR.rotation.x=c[3];P.shoL.rotation.x=c[4];P.shoR.rotation.x=c[5];P.elbL.rotation.x=c[6];P.elbR.rotation.x=c[7];P.head.rotation.x=c[8];P.shoL.rotation.z=-c[9];P.shoR.rotation.z=c[10];P.head.rotation.y=c[11];
+ R.position.y=a.by+c[12];R.rotation.x=a.tilt+c[13];R.rotation.z=c[14]}
+/* ---------- stats / leaderboard / ambient ---------- */
+const LBR=[['Sleep King','😴','sleep',1],['Gaming Champion','🎮','game',1],['Most Mischievous','😈','mis'],['Prank Master','🤡','pr'],['Marriage Lover','💍','marry'],['Most Talkative','🗣️','talk'],['Most Unpredictable','🌀','un'],['Most Active','⚡','act',1],['Most Lazy','🛋️','lazy',1],['Most Helpful','🤝','help']];
+function drawLB(){lb.innerHTML='';for(const [n,e,key,tm] of LBR){let b=A[0];for(const a of A)if(a.cnt[key]>b.cnt[key])b=a;const v=b.cnt[key],d=document.createElement('div');d.innerHTML='<span>'+e+' '+n+'</span><b></b>';d.lastChild.textContent=v>0?NM[b.k]+' · '+(tm?Math.round(v/6)/10+'m':v):'—';lb.appendChild(d)}}
+function mood(a){const s=a.st;return s.ang>50?'Annoyed 😠':s.hap>75?'Happy 😄':s.sl>70?'Sleepy 😴':s.bor>70?'Bored 🥱':'Chill 🙂'}
+function stats(){if(sel<0||!(sel in SELMAP))return;const a=A[SELMAP[sel]],p=document.getElementById('profile');let bx=document.getElementById('simst');
+ if(!bx||!p.contains(bx)){bx=document.createElement('div');bx.id='simst';bx.innerHTML='<div class="now"></div>'+['Happiness','Energy','Sleepiness','Boredom','Social','Anger'].map(l=>'<div class="bar"><span>'+l+'</span><i><u></u></i></div>').join('');p.appendChild(bx)}
+ bx.firstChild.textContent='Now: '+(a.mode==='scene'?'with the roommates':VERB[a.act])+' · '+mood(a);const s=a.st,v=[s.hap,s.en,s.sl,s.bor,s.soc,s.ang];bx.querySelectorAll('u').forEach((u,i)=>u.style.width=v[i]+'%')}
+function tick(){for(const a of A){const f=a.mode==='scene'&&!a.fixed?FX.talk:FX[a.act]||{},s=a.st;
+ s.sl+=.12;s.bor+=.1;s.soc-=.06;s.ang-=.25;if(s.ang>40)s.hap-=.1;for(const k in f)s[k]+=f[k];for(const k in s)s[k]=Math.max(0,Math.min(100,s[k]));
+ if(a.mode==='do'||a.fixed){if(a.act==='sleep')a.cnt.sleep++;if(a.act==='game')a.cnt.game++;if(a.act==='sleep'||a.act==='sit'||a.act==='nothing')a.cnt.lazy++;if(a.act==='dance'||a.act==='exercise')a.cnt.act++}else if(a.moving||a.mode==='scene')a.cnt.act++;
+ if(a.act==='game'&&a.mode==='do'&&Math.random()<.04){const w=Math.random()<.5;bump(a,{hap:w?18:-14,ang:w?0:12});if(!scene)say(a,line(a,w?'happy':'angry'),3,w?'happy':'angry')}}
+ stats();lbT++;if(lbT%2===0)drawLB();ensureMusic()}
+function ambient(){for(const a of A)if(a.mode==='do'){if((a.act==='game'||a.act==='study')&&Math.random()<.5)sfx('type');if(a.act==='sleep'&&Math.random()<.08)sfx('snore')}}
+/* ---------- lifecycle ---------- */
+const spot0=()=>{for(let n=0;n<60;n++){const x=RND(-8.4,8.4),z=RND(-11,11);if(!resBlocked(x,z,-1)&&A.every(b=>Math.hypot(b.x-x,b.z-z)>1.3))return{x,z}}return{x:0,z:0}};
+function resetChars(full){if(scene)endScene();A.forEach(a=>{if(full||!a.st)initStats(a);else{a.st={hap:60,en:70,sl:20,bor:30,soc:50,ang:5}}a.mode='idle';a.fixed=false;a.anim=null;a.hist=[];a.x=-99;a.z=-99});
+ A.forEach(a=>{const p=spot0();a.x=p.x;a.z=p.z;a.R.position.set(p.x,0,p.z);a.by=0;a.tilt=0;a.idle=RND(.2,2.5);a.socT=RND(8,20);BUB[a.k].on=false;BUB[a.k].el.classList.remove('show')});chain=0;sceneCD=8}
+function resetSim(){feed.innerHTML='';dayMin=19*60+30;resetChars(true);evT=RND(5,12);lastEv=[];drawLB();logS('Simulation reset. New day begins!')}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===m));document.body.classList.toggle('xtreme',m===2);evT=Math.min(evT,[90,45,18][m]);showToast(['😌 Normal mode','🌀 Chaos mode on!','🔥 EXTREME CHAOS MODE!!!'][m]);logS(['Normal mode.','Chaos mode activated.','EXTREME CHAOS MODE activated!'][m])}
+function syncSnd(){const o={sMaster:['Master',SND.master],sMusic:['🎵 Music',SND.music],sVoice:['💬 Voice',SND.voice],sSfx:['🔔 Events',SND.sfx]};for(const id in o){const b=document.getElementById(id);b.textContent=(id==='sMaster'?(o[id][1]?'🔊 Master: ON':'🔇 Master: OFF'):o[id][0]+': '+(o[id][1]?'ON':'OFF'));b.setAttribute('aria-pressed',o[id][1])}document.getElementById('sMute').textContent=SND.master?'🔇 Mute All Sounds':'🔊 Unmute';ensureMusic()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(+b.dataset.mode)));
+document.getElementById('sPause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'▶ Start':'⏸ Pause';e.target.setAttribute('aria-pressed',paused);if(!paused)ensureMusic();showToast(paused?'Simulation paused':'Simulation running')});
+document.getElementById('sReset').addEventListener('click',resetSim);document.getElementById('sChars').addEventListener('click',()=>{resetChars(true);logS('All characters reset.')});
+for(const [id,k] of [['sMaster','master'],['sMusic','music'],['sVoice','voice'],['sSfx','sfx']])document.getElementById(id).addEventListener('click',()=>{arm();SND[k]=!SND[k];syncSnd()});
+document.getElementById('sMute').addEventListener('click',()=>{arm();SND.master=!SND.master;syncSnd()});
+document.getElementById('sVol').addEventListener('input',e=>{SND.vol=e.target.value/100;if(mg)mg.gain.value=SND.vol});
+const _sel=selectMember;selectMember=(i,ty)=>{_sel(i,ty);sel=i;stats()};
+resetChars(true);syncSnd();drawLB();logS('Room 1107 is live. Four roommates, zero plans.');
+function update(dt){if(!paused){t+=dt;dayMin+=dt/5;sceneCD-=dt;for(const a of A)step(a,dt);sceneUpd(dt);evTick(dt);
+  if(!scene&&chain>0&&sceneCD<=0){chain--;social(Math.random()<.7?A[3]:PICK(A),true)}tk+=dt;if(tk>=1){tk-=1;tick()}sfxT-=dt;if(sfxT<=0){sfxT=RND(.3,.6);ambient()}
+  for(const a of A){if(a.sayT>0)a.sayT-=dt;render(a,dt)}}updBub(paused?0:dt)}
+function react(k,an,sec){const a=A[k];if(a){a.sayAn=an;a.sayT=sec}}
+return{update,react,A,say,logS,startAct,H,get dayMin(){return dayMin},set dayMin(v){dayMin=v},get paused(){return paused},get mode(){return mode}}})();
+
+const interact=document.querySelector('#interact');
+function openDoor(){doorTarget=Math.PI/2;}
+function closeDoor(){doorTarget=0;}
+function nearbyInteractable(){if(!walking)return null;const p=walkControls.getObject().position;let best=null,dist=2.35;for(const obj of clickable){const q=new THREE.Vector3();obj.getWorldPosition(q);const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<dist){dist=d;best=obj}}return best;}
+function doInteract(){const p=walkControls.getObject().position;if(Math.hypot(p.x+6.7,p.z+12.0)<2.4){doorTarget=doorTarget===0?Math.PI/2:0;showToast(doorTarget?'Door 1107 opened':'Door 1107 closed');return;}const obj=nearObject||nearbyInteractable();if(!obj){showToast('Move closer to a bed, desk or the entrance door.');return;}const data=obj.userData;selectMember(data.member,data.type);showToast(data.type==='bed'?'Bed profile opened':'Study desk details opened');}
+document.addEventListener('keydown',e=>{if(e.code==='KeyE'&&walking){doInteract();}});
+document.querySelector('#dayNight').onclick=()=>{nightMode=!nightMode;scene.background=new THREE.Color(nightMode?'#080d19':'#172438');scene.fog.color.set(nightMode?'#080d19':'#172438');sun.intensity=nightMode?.28:2.4;document.querySelector('#dayNight').textContent=nightMode?'Day mode':'Night mode';showToast(nightMode?'Night lighting enabled':'Day lighting enabled');};
+document.querySelector('#lights').onclick=()=>{lightsOn=!lightsOn;roomLights.forEach(l=>l.visible=lightsOn);document.querySelector('#lights').textContent='Lights: '+(lightsOn?'ON':'OFF');showToast('Room lights '+(lightsOn?'turned on':'turned off'));};
+document.querySelector('#fanSwitch').onclick=()=>{fansOn=!fansOn;document.querySelector('#fanSwitch').textContent='Fans: '+(fansOn?'ON':'OFF');showToast('Ceiling fans '+(fansOn?'turned on':'turned off'));};
+const mapCanvas=document.querySelector('#minimap'),mapCtx=mapCanvas.getContext('2d');
+function drawMap(){const c=mapCtx;c.clearRect(0,0,180,225);c.fillStyle='#172438';c.fillRect(0,0,180,225);c.strokeStyle='#dce5ed';c.lineWidth=3;c.strokeRect(10,10,160,205);c.fillStyle='#b58a60';const pts=stations.map(s=>[s.bed[0],s.bed[1]]);for(let i=0;i<5;i++){const [x,z]=pts[i];c.fillRect(90+x*6-8,112+z*7-11,16,22);c.fillStyle='#9ce6ca';c.fillText(''+(i+1),90+x*6-3,112+z*7+3);c.fillStyle='#b58a60';}const p=walking?walkControls.getObject().position:camera.position;c.fillStyle='#ffcf70';c.beginPath();c.arc(90+p.x*6,112+p.z*7,4,0,Math.PI*2);c.fill();c.fillStyle='#cbd7e5';c.font='9px sans-serif';c.fillText('ROOM MAP',12,222);}
+
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(clickable,false);if(hits.length){const d=hits[0].object.userData;selectMember(d.member,d.type)}});
+const toast=document.querySelector('#toast');
+const walkButton=document.querySelector('#walk');
+function stopWalking(){if(walkControls.isLocked)walkControls.unlock();walking=false;controls.enabled=true;closeDoor();interact.style.display='none';walkButton.textContent='Enter room';document.querySelector('#hint').textContent='Drag to rotate · Scroll to zoom · Click a bed or desk to explore';}
+walkButton.onclick=()=>{if(!walking){walking=true;controls.enabled=false;camera.position.set(-6.7,1.7,-11.2);camera.rotation.set(0,0,0);openDoor();walkControls.lock();walkButton.textContent='Exit walk';document.querySelector('#hint').textContent='WASD: move · Mouse: look · Shift: run · Esc: exit';showToast('You are at the doorway. Use W A S D to walk and your mouse to look around.');}else stopWalking()};
+walkControls.addEventListener('unlock',()=>{if(walking){walking=false;controls.enabled=true;walkButton.textContent='Enter room';closeDoor();interact.style.display='none';}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&walking)e.preventDefault();});
+document.addEventListener('keyup',e=>{keys[e.code]=false;});
+// Simple physical boundaries and furniture collision so the player stays inside the room.
+const obstacles=RES_OBST.map(o=>({...o}));
+function canMoveTo(x,z){const r=.42;if(x< -9.45||x>9.45||z>11.95)return false;if(z< -11.95){return x>-8.35&&x<-5.05;}for(const o of obstacles){if(Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)return false;}return true;}
+function updateWalking(dt){if(!walking||!walkControls.isLocked)return;let speed=(keys.ShiftLeft||keys.ShiftRight)?6.2:3.5;let forward=0,side=0;if(keys.KeyW||keys.ArrowUp)forward+=1;if(keys.KeyS||keys.ArrowDown)forward-=1;if(keys.KeyA||keys.ArrowLeft)side-=1;if(keys.KeyD||keys.ArrowRight)side+=1;if(!forward&&!side)return;const len=Math.hypot(forward,side);forward/=len;side/=len;const obj=walkControls.getObject();const old=obj.position.clone();walkControls.moveForward(forward*speed*dt);walkControls.moveRight(side*speed*dt);obj.position.y=1.7;if(!canMoveTo(obj.position.x,obj.position.z)){obj.position.x=old.x;obj.position.z=old.z;}nearObject=nearbyInteractable();interact.style.display=nearObject?'block':'none';}
+document.querySelector('#reset').onclick=()=>{stopWalking();camera.position.set(22,20,28);controls.target.set(0,2,0);controls.update()};document.querySelector('#top').onclick=()=>{stopWalking();camera.position.set(0,42,.1);controls.target.set(0,0,0);controls.update()};
+setTimeout(()=>{showToast('Select a bed or desk, or choose Enter room to walk inside.');},900);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();
+
+/* ===== ROOMVERSE v12 · integration ===== */
+let fanRPM=fansOn?2.1:0;
+/* ===== ROOMVERSE v12 · LIFE ENGINE =====
+   Phase 1: electricity (separate from switches), gradual fans, outage reactions, controls, persistence.
+   Phase 2: sleepiness -> staged bed sequence -> wake-up, bed occupancy, hunger/thirst with real food/water inventory.
+   Rule-based JS only (no AI API). Hooks into SIM through H.decide / H.start and the small API SIM exposes. */
+function createLife(env){
+ const KEY='roomverse.life.v1',NM=['Manik','Maruf','Sourov','Ebrahim'],BN=['মানিক','মারুফ','সৌরভ','ইব্রাহিম'];
+ const RND=(a,b)=>a+Math.random()*(b-a),PICK=a=>a[Math.random()*a.length|0],clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+ const sim=env.sim,A=sim.A;
+ const EV=Object.freeze({POWER_OFF:'POWER_OFF',POWER_ON:'POWER_ON',FAN_ON:'FAN_ON',FAN_OFF:'FAN_OFF',LIGHT_ON:'LIGHT_ON',LIGHT_OFF:'LIGHT_OFF',SLEEP_START:'SLEEP_START',SLEEP_END:'SLEEP_END',HUNGER_HIGH:'HUNGER_HIGH',THIRST_HIGH:'THIRST_HIGH'});
+ /* --- state: switch state and real electricity are separate --- */
+ const electrical={electricityAvailable:true,outageRemain:0,appliances:{ceilingFan:{switchOn:true,powered:true,speed:3},light:{switchOn:true,powered:true}}};
+ const FOOD0=8,WATER0=12,inv={food:FOOD0,water:WATER0};
+ const history=[],outages=[],timers=[];
+ let T=0,rpm=env.fansOn()?2.1:0,saveT=0,lastFan=env.fansOn(),lastLight=env.lightsOn(),alarmDay=-1,outT=RND(60,150);
+ const clockStr=()=>{const m=sim.dayMin|0;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ const emit=(type,info)=>{history.push({type,info:info||'',at:clockStr()});if(history.length>60)history.shift()};
+ const after=(d,f)=>timers.push({d,f});
+ const asleep=a=>a.act==='sleep'&&a.mode==='do';
+ const free=a=>a.mode!=='scene'&&!asleep(a);
+ const power=()=>electrical.electricityAvailable;
+ const say=(a,t,d=3.2,c='life')=>sim.say(a,t,d,c);
+ /* --- dialogue (self-talk or correct pronouns: Ebrahim says আপনি to seniors; seniors say তুমি to him) --- */
+ const OFF=[['আরে, বিদ্যুৎ চলে গেল নাকি?','ধুর, এখন কী করা যায়?'],['এই গরমে এখন কীভাবে থাকব?','ভাই, ফ্যানটা তো থেমে গেল!'],['হ্যাঁ ভাই, ফ্যানটাও বন্ধ হয়ে গেছে!','বিদ্যুৎ গেল! আজকের দিনটাই এমন!'],['মানিক ভাই, আপনার কাছে কি চার্জ দেওয়া ফ্যান আছে?','ভাইয়া, বিদ্যুৎ তো চলে গেল।']];
+ const ON=[['এই তো, বিদ্যুৎ আবার এসেছে!'],['ফ্যানটা চালু হয়েছে, এবার ঘুমানো যাবে!'],['আহ, এবার একটু শান্তি পাওয়া যাবে।'],['ভালোই হলো ভাই।','বিদ্যুৎ ফিরে এসেছে, ভালো লাগছে।']];
+ const HUNGRY=[['ভাই, অনেক ক্ষুধা লাগছে।'],['পেটে ইঁদুর দৌড়াচ্ছে, কিছু খেতে হবে।'],['রান্নাঘরে কিছু আছে কি না দেখি।'],['ভাইয়া, আমার একটু ক্ষুধা লাগছে।']];
+ const THIRSTY=[['গলাটা শুকিয়ে গেছে, একটু পানি খাই।'],['পানি খাওয়া দরকার।'],['ভাই, খুব পিপাসা লাগছে।'],['আমি একটু পানি খেয়ে আসি।']];
+ const NOFOOD=[['খাবার তো কিছুই নেই!'],['ক্ষুধা লাগছে কিন্তু খাবার শেষ!'],['ফ্রিজে... না, কিছুই নেই!'],['ভাইয়া, খাবার তো শেষ হয়ে গেছে।']];
+ const NOWATER=[['পানি তো শেষ!'],['পানির জগ খালি!'],['পানি আনতে হবে, জগ একদম খালি!'],['পানি শেষ হয়ে গেছে।']];
+ const GOODNIGHT=[['আমার খুব ঘুম পাচ্ছে, আজ এখানেই শেষ। শুভ রাত্রি।'],['ভাই, আমার খুব ঘুম পাচ্ছে। আমি একটু ঘুমাই।'],['আর পারছি না, ঘুমাতে গেলাম।'],['ভাইয়ারা, আমি ঘুমাতে যাচ্ছি। শুভ রাত্রি।']];
+ const WAKE=[['আহ... ঘুমটা ভালোই হলো।'],['উফ, এত তাড়াতাড়ি সকাল!'],['হাহ্... আরেকটু ঘুমাতাম।'],['আমি উঠে গেছি। শুভ সকাল।']];
+ /* --- power --- */
+ function syncLabels(){const f=document_q('#fanSwitch'),l=document_q('#lights');
+  if(f){const x='Fans: '+(env.fansOn()?'ON':'OFF')+(power()?'':' (no power)');if(f.textContent!==x)f.textContent=x}
+  if(l){const x='Lights: '+(env.lightsOn()?'ON':'OFF')+(power()?'':' (no power)');if(l.textContent!==x)l.textContent=x}}
+ const document_q=s=>env.doc?env.doc.querySelector(s):null;
+ function react(on){const order=[0,2,1,3];let d=.6;for(const k of order){const a=A[k],fanWas=electrical.appliances.ceilingFan.switchOn;
+   after(d,()=>{if(!free(a))return;const pool=(on?ON:OFF)[k];let line=Math.random()<.7?pool[0]:PICK(pool);
+    if(!on&&k===2&&!fanWas)line=pool[1];say(a,line,3.2,'power');if(!on)sim.react(k,'look',2.2)});d+=RND(1.2,2)}}
+ function setPower(on,o={}){
+  if(on===power()&&!o.force)return;
+  electrical.electricityAvailable=on;
+  if(!on){electrical.outageRemain=o.duration>0?o.duration:0;outages.push({from:clockStr(),to:null,reason:o.reason||'manual'});if(outages.length>20)outages.shift();emit(EV.POWER_OFF,o.reason||'manual');env.roomLights.forEach(l=>l.visible=false);sim.logS('⚡ Power outage started.');if(!o.silent)react(false)}
+  else{electrical.outageRemain=0;const q=outages[outages.length-1];if(q&&!q.to)q.to=clockStr();emit(EV.POWER_ON);env.roomLights.forEach(l=>l.visible=env.lightsOn());sim.logS('⚡ Power restored.');if(!o.silent)react(true)}
+  syncLabels();if(env.toast&&!o.silent)env.toast(on?'Electricity restored':'Power outage');save()}
+ function setFanSpeed(n){electrical.appliances.ceilingFan.speed=Math.max(1,Math.min(3,n|0||3));save()}
+ /* --- sleep --- */
+ const bedOwner=(i,ex)=>A.find(b=>b!==ex&&b.life&&b.life.bed===i&&(asleep(b)||b.life.headingToBed));
+ function goSleep(a){const L=a.life;if(!free(a)&&a.mode==='scene')return false;if(bedOwner(a.i,a))return false;
+  L.allowSleep=true;L.noSleep=0;L.headingToBed=true;L.bed=a.i;
+  say(a,PICK(GOODNIGHT[a.k]),3.4,'sleepy');
+  if(a.k===1)after(2.2,()=>{const m=A[0];if(free(m))say(m,'ঠিক আছে, ঘুমিয়ে পড়।',2.5,'life')});
+  sim.startAct(a,'sleep');return true}
+ function wake(a,reason,silent){if(!asleep(a))return false;const L=a.life;
+  a.sleepSit=0;a.act='sit';a.mode='do';a.clock=0;a.dur=RND(3,5);a.anim=null;L.noSleep=T+(reason==='rested'?60:240);L.headingToBed=false;
+  if(!silent)after(1.2,()=>say(a,PICK(WAKE[a.k]),3.2,'sleepy'));return true}
+ function callWake(k){const a=A[k];if(!asleep(a))return false;const c=A.find(b=>b!==a&&free(b));
+  if(!c){wake(a,'called');return true}
+  const ln=c.k===3?'ভাইয়া, উঠুন, সকাল হয়ে গেছে।':a.k===3?'ভাই, ওঠো, সকাল হয়ে গেছে!':BN[a.k]+', উঠ! সকাল হয়ে গেছে।';
+  say(c,ln,3);
+  after(1.6,()=>{wake(a,'called',true);say(a,a.k===3?'জি ভাইয়া, উঠছি।':'আর পাঁচ মিনিট ঘুমাই!',3,'sleepy')});
+  if(c.k===2&&a.k===0)after(4.4,()=>{if(free(c))say(c,'প্রতিদিনই পাঁচ মিনিট বলিস!',3,'funny')});return true}
+ function alarm(){let n=0;for(const a of A)if(asleep(a)){wake(a,'alarm');n++}if(n){sim.logS('⏰ Alarm rang.');emit('ALARM',n+' woke')}return n}
+ /* --- needs --- */
+ const canEat=a=>{if(inv.food>0)return true;if(T-a.life.noFoodT>90){a.life.noFoodT=T;say(a,PICK(NOFOOD[a.k]),3.4)}return false};
+ const canDrink=a=>{if(inv.water>0)return true;if(T-a.life.noWaterT>90){a.life.noWaterT=T;say(a,PICK(NOWATER[a.k]),3.4)}return false};
+ function goEat(a){a.life.allowEat=true;say(a,PICK(HUNGRY[a.k]),3);sim.startAct(a,'eat');return true}
+ function goDrink(a){a.life.allowDrink=true;say(a,PICK(THIRSTY[a.k]),3);sim.startAct(a,'drink');return true}
+ function onDecide(a){const L=a.life;if(!L||a.mode==='scene')return false;
+  const r=Math.random();
+  if(r<.10)return goSleep(a);
+  if(r<.20)return canEat(a)?goEat(a):false;
+  if(r<.30)return canDrink(a)?goDrink(a):false;
+  return false}
+ function onStart(a,act){const L=a.life;if(!L)return act;
+  if(act==='sleep'){if(bedOwner(a.i,a)){L.headingToBed=false;return'sit'}L.headingToBed=true;L.bed=a.i;return act}
+  if(act==='eat')return inv.food>0?act:'phone';
+  if(act==='drink')return inv.water>0?act:'phone';
+  return act}
+ function needs(a,dt){const L=a.life,sc=[1,1.6,2.5][sim.mode]||1,rest=asleep(a)?.3:1;
+  L.hun=clamp(L.hun+dt*.07*sc*rest);L.thi=clamp(L.thi+dt*.1*sc*rest*(power()?1:1.3));
+  if(L.hun>30&&free(a)&&Math.random()<dt*.012){emit(EV.HUNGER_HIGH,NM[a.k]);say(a,PICK(HUNGRY[a.k]),3)}
+  if(L.thi>30&&free(a)&&Math.random()<dt*.012){emit(EV.THIRST_HIGH,NM[a.k]);say(a,PICK(THIRSTY[a.k]),3)}
+  const eat=a.act==='eat'&&a.mode==='do',dr=a.act==='drink'&&a.mode==='do';
+  if(eat){if(!L.eating){if(inv.food>0){inv.food--;L.eating=true}else{say(a,PICK(NOFOOD[a.k]),3);a.clock=a.dur+.01}}else{L.hun=clamp(L.hun-dt*10);if(L.hun<=4)a.clock=a.dur+.01}}
+  else if(L.eating){L.eating=false;sim.logS(NM[a.k]+' finished eating. Food left: '+inv.food)}
+  if(dr){if(!L.drinking){if(inv.water>0){inv.water--;L.drinking=true}else{say(a,PICK(NOWATER[a.k]),3);a.clock=a.dur+.01}}else{L.thi=clamp(L.thi-dt*18);if(L.thi<=4)a.clock=a.dur+.01}}
+  else if(L.drinking){L.drinking=false;sim.logS(NM[a.k]+' finished drinking. Water left: '+inv.water+' glasses')}}
+ function sleepMgmt(a,dt){const L=a.life;
+  if(asleep(a)){if(!L.asleep){L.asleep=true;a.sleepSit=2.5;emit(EV.SLEEP_START,NM[a.k])}
+   a.dur=a.clock+60;if(a.sleepSit>0)a.sleepSit-=dt;else if(Math.random()<dt*.03)wake(a,'rested')}
+  else if(L.asleep){L.asleep=false;L.headingToBed=false;a.sleepSit=0;emit(EV.SLEEP_END,NM[a.k])}}
+ /* --- update --- */
+ function update(dt){
+  const ap=electrical.appliances,fo=env.fansOn(),lo=env.lightsOn();
+  if(fo!==lastFan){lastFan=fo;emit(fo?EV.FAN_ON:EV.FAN_OFF)}if(lo!==lastLight){lastLight=lo;emit(lo?EV.LIGHT_ON:EV.LIGHT_OFF)}
+  ap.ceilingFan.switchOn=fo;ap.light.switchOn=lo;ap.ceilingFan.powered=ap.light.powered=power();
+  const target=power()&&fo?.7*ap.ceilingFan.speed:0;rpm+=(target-rpm)*Math.min(1,dt*(target>rpm?.7:.35));if(Math.abs(rpm-target)<.005)rpm=target;env.setRPM(rpm);
+  if(!power())env.roomLights.forEach(l=>{if(l.visible)l.visible=false});
+  syncLabels();
+  if(sim.paused)return;
+  T+=dt;for(let i=timers.length-1;i>=0;i--){const q=timers[i];q.d-=dt;if(q.d<=0){timers.splice(i,1);try{q.f()}catch(e){}}}
+  if(!power()&&electrical.outageRemain>0){electrical.outageRemain-=dt;if(electrical.outageRemain<=0)setPower(true)}
+  if(power()){outT-=dt;if(outT<=0){outT=RND(60,180);setPower(false,{duration:Math.round(RND(8,45)),reason:'random'})}}
+  for(const a of A){if(!a.life)continue;needs(a,dt);sleepMgmt(a,dt)}
+  saveT-=dt;if(saveT<=0){saveT=3;save()}
+  }
+ /* --- persistence --- */
+ function snapshot(){return{v:1,power:{avail:power(),remain:electrical.outageRemain},speed:electrical.appliances.ceilingFan.speed,fansOn:env.fansOn(),lightsOn:env.lightsOn(),night:env.nightMode(),dayMin:sim.dayMin,inv,outages:outages.slice(-20),history:history.slice(-40),
+  chars:A.map(a=>({k:a.k,st:a.st,hun:a.life.hun,thi:a.life.thi,asleep:asleep(a)||!!a.life.asleep}))}}
+ function save(){if(!env.storage)return;try{env.storage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}}
+ const num=(v,d)=>Number.isFinite(v)?v:d;
+ function restore(){if(!env.storage)return false;let s;try{const raw=env.storage.getItem(KEY);if(!raw)return false;s=JSON.parse(raw);if(!s||s.v!==1||!Array.isArray(s.chars))throw 0}catch(e){try{env.storage.removeItem(KEY)}catch(_){}return false}
+  try{inv.food=clamp(num(s.inv&&s.inv.food,FOOD0),0,99);inv.water=clamp(num(s.inv&&s.inv.water,WATER0),0,99);
+   electrical.appliances.ceilingFan.speed=Math.max(1,Math.min(3,num(s.speed,3)|0||3));
+   if(!!s.fansOn!==env.fansOn())env.clickFans();if(!!s.lightsOn!==env.lightsOn())env.clickLights();if(!!s.night!==env.nightMode())env.clickNight();
+   rpm=env.fansOn()?.7*electrical.appliances.ceilingFan.speed:0;lastFan=env.fansOn();lastLight=env.lightsOn();
+   if(Number.isFinite(s.dayMin))sim.dayMin=s.dayMin;
+   (s.outages||[]).forEach(o=>outages.push({from:String(o.from),to:o.to?String(o.to):null,reason:String(o.reason||'')}));(s.history||[]).forEach(h=>history.push({type:String(h.type),info:String(h.info||''),at:String(h.at||'')}));
+   for(const c of s.chars){const a=A[c.k];if(!a)continue;const st=c.st||{};for(const key in a.st)if(Number.isFinite(st[key]))a.st[key]=clamp(st[key]);a.life.hun=clamp(num(c.hun,20));a.life.thi=clamp(num(c.thi,20));
+    if(c.asleep&&env.RES_SIT[a.i]){const p=env.RES_SIT[a.i];a.act='sleep';a.mode='do';a.x=a.tx=p.x;a.z=a.tz=p.z;a.yaw=p.yaw;a.clock=0;a.dur=60;a.sleepSit=0;a.life.asleep=true;a.life.bed=a.i}}
+   if(s.power&&s.power.avail===false)setPower(false,{silent:true,duration:num(s.power.remain,0),reason:'restored from saved state',force:true});
+   return true}catch(e){try{env.storage.removeItem(KEY)}catch(_){}return false}}
+ /* --- init / reset --- */
+ const fresh=a=>{a.life={hun:RND(10,35),thi:RND(10,35),noSleep:0,noFoodT:-999,noWaterT:-999,allowSleep:false,allowEat:false,allowDrink:false,eating:false,drinking:false,asleep:false,headingToBed:false,bed:-1,hSaid:false,tSaid:false};a.sleepSit=0};
+ function reset(){A.forEach(fresh);inv.food=FOOD0;inv.water=WATER0;timers.length=0;if(!power())setPower(true,{silent:true});electrical.appliances.ceilingFan.speed=3;history.length=0;outages.length=0;T=0;alarmDay=-1;save()}
+ function init(){A.forEach(fresh);sim.H.decide=onDecide;sim.H.start=onStart;restore();syncLabels();
+  if(env.doc){const r=env.doc.getElementById('sReset');if(r)r.addEventListener('click',()=>setTimeout(reset,0));
+   const flush=()=>save();env.doc.addEventListener('visibilitychange',flush);if(env.win)env.win.addEventListener('pagehide',flush)}
+  save()}
+ return{init,update,EV,electrical,inv,history,outages,hour:()=>Math.floor((((sim.dayMin%1440)+1440)%1440)/60),power,setPower,setFanSpeed,goSleep,wake,callWake,alarm,snapshot,restore,save,reset,asleep,_T:()=>T,_rpm:()=>rpm,_onDecide:onDecide,_onStart:onStart,_lines:{OFF,ON,HUNGRY,THIRSTY,NOFOOD,NOWATER,GOODNIGHT,WAKE}}}
+
+const LIFE=createLife({sim:SIM,doc:document,win:window,stage,storage:(()=>{try{return window.localStorage}catch(e){return null}})(),
+ fansOn:()=>fansOn,lightsOn:()=>lightsOn,nightMode:()=>nightMode,
+ clickFans:()=>document.querySelector('#fanSwitch').click(),clickLights:()=>document.querySelector('#lights').click(),clickNight:()=>document.querySelector('#dayNight').click(),
+ roomLights,setRPM:v=>{fanRPM=v},RES_SIT,toast:showToast});
+LIFE.init();window.RoomVerseLife=LIFE;
+
+let previous=performance.now();function animate(now=performance.now()){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.05);previous=now;if(walking)updateWalking(dt);else controls.update();doorAngle+=(doorTarget-doorAngle)*Math.min(1,dt*4);doorPivot.rotation.y=-doorAngle;pulseBedHighlight();fanAssemblies.forEach(f=>{f.rotation.y+=dt*fanRPM});SIM.update(dt);LIFE.update(dt);drawMap();renderer.render(scene,camera)}animate();
+</script>
+<script>
+/* Mirror toggle state (set by the scene script via button text) onto aria-pressed for styling */
+(()=>{const rules={walk:t=>t==='Exit walk',dayNight:t=>t==='Day mode',lights:t=>/ON$/.test(t),fanSwitch:t=>/ON$/.test(t)};
+for(const id in rules){const b=document.getElementById(id);const sync=()=>b.setAttribute('aria-pressed',rules[id](b.textContent.trim()));
+new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:true});sync()}})();
+</script>
+
+<script>
+/* ===== ROOMVERSE v11.1 · CONVERSATION DATABASE (no AI API; keyword/trigger matching only) =====
+   Speaker codes: m=Manik(0) r=Maruf(1) s=Sourov(2) e=Ebrahim(3).
+   Add new content by appending to GD / TRG below. Format: 'code text'. */
+window.RVDB=(()=>{
+'use strict';
+const C={m:0,r:1,s:2,e:3},NOW=()=>Date.now(),pick=a=>a[Math.floor(Math.random()*a.length)];
+const GD=[
+['GD-01','group','morning',['m কী ব্যাপার, সবাই উঠেছ?','s আমি তো অনেক আগেই উঠেছি।','r আমি উঠেছি, কিন্তু বিছানা ছাড়তে ইচ্ছা করছে না।','m তোর তো মনে হয় বিয়ের পরেও বউ এসে ডাকবে, তারপর উঠবি!','s হাহাহা! বউকে আগে খুঁজে বের করুক!','e মানিক ভাই, আপনারা কি সকালে নাশতা করেছেন?','m না, এখনো করিনি। চলো সবাই মিলে খাই।','r বিয়ের পর সকালে বউয়ের হাতের নাশতা খাব!','s আবার শুরু!']],
+['GD-02','group','lunch',['s দুপুরে কী খাওয়া যায়?','m ভাত আর মুরগির মাংস হলে ভালো হয়।','e আমারও মুরগির মাংস খেতে ইচ্ছা করছে।','r আমার বিয়েতে কিন্তু মুরগির রোস্ট থাকতেই হবে।','s ভাই, দুপুরের খাবার নিয়ে কথা হচ্ছে, বিয়ের মেনু না!','m ওর মাথায় খাবার দেখলেই বিয়ের অনুষ্ঠান চলে আসে।','r ভালো খাবার আর সুন্দর সংসার, দুটোই জীবনে দরকার!']],
+['GD-03','group','night_adda',['m আজকে রাতে সবাই একটু আড্ডা দেবে?','s অবশ্যই! অনেকদিন ভালো আড্ডা হয় না।','e আমি থাকব। আপনারা কখন শুরু করবেন?','r রাতের আড্ডায় একটা গুরুত্বপূর্ণ বিষয় আলোচনা করা দরকার।','m কী বিষয়?','r বিয়ের পর কোথায় থাকব সেটা।','s হাহাহা! তুই এখনো বিয়ে করিস নাই, বাসা ঠিক করতে বসে গেছিস!','e মারুফ ভাই, আগে পাত্রী খুঁজে নিন!']],
+['GD-05','group','exam',['m সামনে পরীক্ষা, সবাই কতটুকু প্রস্তুতি নিয়েছ?','e আমি পড়ছি, তবে কয়েকটা টপিক এখনো বাকি আছে।','s আমার তো বই খুললেই ঘুম আসে।','r পরীক্ষা শেষ হলে একটা বড় পরিকল্পনা আছে।','m কী পরিকল্পনা?','r বিয়ের জন্য পাত্রী খোঁজা শুরু করব।','s আগে পরীক্ষায় পাস কর, তারপর পাত্রী খুঁজিস!','e মারুফ ভাই, আপনার পরীক্ষার প্রস্তুতি কেমন?','r পরীক্ষার প্রস্তুতি চলছে, বিয়ের প্রস্তুতিও চলছে!']],
+['GD-07','group','career',['m পড়াশোনা শেষ করে কে কী করতে চাও?','s আমি ভালো একটা চাকরি করতে চাই।','e আমি নিজের দক্ষতা বাড়িয়ে ভালো ক্যারিয়ার গড়তে চাই।','r আমিও চাকরি করব।','m ভালো কথা। তারপর?','r তারপর বিয়ে করে সংসার করব।','s তোর ক্যারিয়ারের প্রতিটি রাস্তা বিয়ের দিকে যায়!','e মারুফ ভাই, আগে ভালো একটা চাকরি নিশ্চিত করেন।']],
+['GD-12','group','trip',['m সবাই মিলে কোথাও ঘুরতে গেলে কেমন হয়?','s কক্সবাজার যেতে পারি।','e আমারও ভালো লাগবে। আপনারা কবে যেতে চান?','r কক্সবাজার ভালো, তবে বিয়ের পর আবার যেতে হবে।','m কেন আবার?','r তখন স্ত্রীকে নিয়ে যাব।','s তুই আগে আমাদের সঙ্গে একবার ঘুরে আয়!']],
+['GD-13','group','rain',['s বাইরে অনেক বৃষ্টি হচ্ছে!','m আজকে আর বাইরে যাওয়া হবে না মনে হয়।','e আপনারা চাইলে রুমে বসে চা খেতে পারি।','r বৃষ্টির দিনে চা, খিচুড়ি আর বউ থাকলে জীবন সুন্দর।','s বউ বাদ দিয়ে শুধু খিচুড়ির কথা ভাব!','m চলো, আগে খিচুড়ির ব্যবস্থা করি।']],
+['GD-23','group','friendship',['m সবার মতে ভালো বন্ধু কাকে বলে?','s যে বিপদে পাশে থাকে।','e যে সম্মান করে এবং প্রয়োজনের সময় সাহায্য করে।','r যে বন্ধুর বিয়ের সময় পাশে থাকে!','s তুই বন্ধুত্বের সংজ্ঞাও বদলে দিলি!','m আসলে ভালো বন্ধু সবসময় পাশে থাকে।']],
+['GD-30','group','future',['m একটা কথা বলো, পাঁচ বছর পর আমরা কোথায় থাকব?','s আশা করি সবাই ভালো অবস্থানে থাকব।','e আমি চাই আমরা সবাই যোগাযোগ রাখি।','r আর আশা করি ততদিনে আমার বিয়ে হয়ে যাবে।','s তোর পাঁচ বছরের পরিকল্পনায় শুধু বিয়ে!','m সবাই ভালো থাকলেই হলো।','e আমাদের বন্ধুত্বটা যেন সবসময় এমন থাকে।','r আর আমার বিয়েতে সবাই কিন্তু আসবে!']],
+['M-03','maruf','invite',['m তোর বিয়েতে আমাদের কী খাওয়াবি?','r বিরিয়ানি, রোস্ট, কাবাব, ফিরনি—সব থাকবে।','s আগে বিয়ে তো হোক!','r তোরা শুধু দাওয়াতের চিন্তা কর, বাকিটা আমার দায়িত্ব।']],
+['M-08','maruf','search',['s কী অবস্থা? পাত্রী পাওয়া গেছে?','r সার্চ চলছে।','m কতদিন ধরে সার্চ করছিস?','r অনেকদিন! কিন্তু উপযুক্ত রেজাল্ট পাচ্ছি না।','e মারুফ ভাই, আপনার সার্চ ফিল্টার একটু পরিবর্তন করতে হবে মনে হয়!']],
+['M-14','maruf','morning_after',['m বিয়ের পর সকালে কয়টায় উঠবি?','r আগে তো একা একা দেরিতে উঠি।','s বিয়ের পর?','r তখন অ্যালার্মের আগেই উঠে যাব!']],
+['M-19','maruf','friend_wedding',['m আমার বিয়ে হলে তুই কী করবি?','r প্রথমে তোকে অভিনন্দন জানাব।','s তারপর?','r তারপর আমার বিয়ের তারিখ খুঁজব!']],
+['M-22','maruf','prep',['s তোর প্রস্তুতি কতদূর?','r মানসিক প্রস্তুতি ১০০ শতাংশ।','m আর্থিক প্রস্তুতি?','r সেটা বাড়াতে হবে।','s পাত্রী?','r সেটাই সবচেয়ে গুরুত্বপূর্ণ Pending Task!']],
+['M-25','maruf','finally',['m মারুফ, এতদিন ধরে বিয়ের কথা বলছিস। কবে করবি?','r যেদিন ভালো পাত্রী পাব, সেদিনই পরিবারকে জানাব।','s আমরা কি তাহলে দাওয়াতের অপেক্ষায় থাকব?','r অবশ্যই! কাউকে বাদ দেব না।','e মারুফ ভাই, আপনার জন্য শুভকামনা রইল।','r ধন্যবাদ ভাই! এবার সত্যিই সিরিয়াসলি খোঁজ শুরু করতে হবে!']],
+['D-02','extra','maruf_starts',['r একটা কথা বলব তোদের?','m বল।','r আমার মনে হয় জীবনে একটা ভালো জীবনসঙ্গী থাকা দরকার।','s তোর কথাটা নতুন কিছু না!','r আরে, সিরিয়াস কথা বলছি!']],
+['D-03','extra','ebrahim_asks',['e মানিক ভাই, একটা বিষয়ে আপনার পরামর্শ দরকার।','m বলো, কী হয়েছে?','e পড়াশোনার পাশাপাশি কীভাবে দক্ষতা বাড়ানো যায়?','m প্রতিদিন অল্প অল্প করে নতুন কিছু শেখার চেষ্টা করো।','s আর নিয়মিত প্র্যাকটিস করতে হবে।','r আর ভবিষ্যৎ পরিকল্পনাও থাকতে হবে!']],
+['D-04','extra','sourov_teases',['s মারুফ, তোর কি কখনো বিয়ের কথা ছাড়া অন্য কিছু মনে পড়ে?','r অবশ্যই পড়ে।','m কী মনে পড়ে?','r বিয়ের পর কীভাবে সংসার চালাব!','s হাহাহা!']],
+['DL-01','daily','class',['m কাল সকালের ক্লাসে কে কে যাচ্ছ?','s আমি যাব, তবে ঘুম থেকে উঠতে পারলে।','r আমি যাব। ক্লাসের পর কিছু খাওয়া যাবে তো?','e আমিও যাব ভাই। যাওয়ার সময় আমাকে একটু ডেকে নেবেন?','m ঠিক আছে, তুমি রেডি থেকো। দেরি করলে কিন্তু রেখে যাব।','s আমি অ্যালার্ম দিয়ে রাখব, শুনব কি না আলাদা কথা।']],
+['DL-02','daily','lecture',['e মানিক ভাই, আজকের লেকচারের শেষ অংশটা আমি ঠিক বুঝিনি।','m কোনটা? খাতা নিয়ে আসো, দেখি।','e এই যে, এখানে। আপনার নোটে কি এটা আছে?','m আছে। চলো, রাতে একসঙ্গে বসে মিলিয়ে নিই।','s আমার নোটও নিয়ো, তবে হাতের লেখা পড়তে পারলে!']],
+['DL-03','daily','exam',['m পরীক্ষার আর বেশি দিন নেই, কেউ কিছু পড়েছ?','s পড়েছি... মানে বই খুলেছি।','e আমি তিনটা অধ্যায় শেষ করেছি ভাই। আপনারা কতদূর?','m আমি আজ রাত থেকে শুরু করব ভাবছি।','s তুই প্রতিবারই আজ রাত থেকে শুরু করিস।','m আর তুই শুরু করিস পরীক্ষার আগের রাতে, কথা কম বল।']],
+['DL-04','daily','assignment',['s অ্যাসাইনমেন্ট জমা দেওয়ার তারিখ কবে রে?','m পরশু। তুই কি এখনো শুরুই করিসনি?','s শুরু করেছি, নামটা লিখেছি।','e সৌরভ ভাই, আমার হয়ে গেছে। চাইলে দেখে নিতে পারেন, তবে কপি করবেন না।','s এই জুনিয়র আমাকে নীতিকথা শোনায়!','m ঠিকই তো বলেছে। বসে যা, আমরা সাহায্য করব।']],
+['DL-05','daily','gaming',['s রাতে একটা ম্যাচ হবে নাকি?','m কয়টায়? আগে খাওয়া শেষ করে নিই।','e আমি যোগ দিতে পারব ভাই, তবে এগারোটার মধ্যে উঠতে হবে।','s ঠিক আছে, তুমি আগে বের হয়ে যেও। আমরা চালিয়ে যাব।','r আমি দর্শক, খেলতে গেলে মাথা গরম হয়।','m তুই তো দর্শক হয়ে শুধু উপদেশ দিস।']],
+['DL-06','daily','dinner',['m রাতে কী খাওয়া যায়? ডাইনিংয়ের খাবারে ভরসা নেই।','s বাইরে গিয়ে ভাত-ভর্তা খেলে কেমন হয়?','e আমার বাজেট কম ভাই, তবে ভর্তা-ভাত হলে যেতে পারি।','m বাজেট নিয়ে ভেবো না, আজ আমি দেব।','s আহা! মানিকের মন আজ ভালো, চলো চলো।']],
+['DL-07','daily','tea',['m চা খেতে যাবে কেউ?','r চল, আমারও মাথা ধরেছে।','s আমি যাব, তবে চায়ের সঙ্গে সিঙাড়া লাগবে।','e আমি এখানেই থাকি ভাই, আপনাদের জন্য কিছু আনব?','m না না, তুমিও চলো। একা বসে থেকে কী করবে?','e আচ্ছা ভাই, তাহলে যাই।']],
+['DL-08','daily','cleaning',['m রুমের যা অবস্থা! আজ একটু গুছিয়ে ফেলি।','s আমার জিনিস ছড়ানো নেই, ওই কোণা আমার না।','r ওই কোণা তোরই, ওখানে তোর মোজা পড়ে আছে।','s ওটা মোজা না, ওটা শিল্প।','e আমি ঝাড়ু দিচ্ছি ভাই। আপনারা জিনিসগুলো একটু সরিয়ে দিন।','m দেখলি? জুনিয়র কাজ শুরু করে দিয়েছে। লজ্জা কর।']],
+['DL-09','daily','wifi',['s ওয়াইফাই এত ধীর কেন? একটা ভিডিও লোড হতেই বিকেল!','m রাউটারটা একবার বন্ধ করে চালু করে দেখ।','e আমি করে দেখছি ভাই। ... করেছি, এখন কি একটু ভালো?','s হ্যাঁ হ্যাঁ, এখন চলছে! ওস্তাদ জুনিয়র!']],
+['DL-10','daily','charger',['r কারও কাছে চার্জার আছে? আমার ফোনে দুই শতাংশ।','m আমারটা নিয়ে যা, কাজ শেষ হলে ফেরত দিস।','r ধন্যবাদ। কেউ ফোন করলে বলিস আমি ব্যস্ত।','s কে ফোন করবে? ঘটক?','r ঘটক ফোন করলে আমি সবসময় ফ্রি!']],
+['DL-11','daily','money',['m এই মাসে খরচ বেশি হয়ে গেছে, শেষ পর্যন্ত চলবে কি না জানি না।','s আমার তো এখনই শেষ। বিকাশে দেখি সংখ্যা শূন্য।','e আমার কাছে কিছু আছে ভাই। দরকার হলে বলবেন।','m না না, তুমি রেখে দাও। তোমার নিজের খরচ আছে।','s ঠিক আছে, আমি ধার চাইনি, শুধু ইঙ্গিত দিলাম।']],
+['DL-12','daily','internship',['m ফাইনাল ইয়ারের আগে একটা ইন্টার্নশিপ করে রাখা ভালো।','e আমি কয়েক জায়গায় আবেদন করেছি ভাই, এখনো উত্তর আসেনি।','m আসবে। আমার পরিচিত একজন আছে, দরকার হলে বলো, কথা বলিয়ে দেব।','e সত্যি? অনেক ধন্যবাদ মানিক ভাই!','r আমিও একটা ভালো চাকরি পেলে বাকি কাজগুলো এগোবে।','s কোন বাকি কাজ? ওই কাজটাই তো?','r তুই বুঝে গেছিস, আর বলতে হবে না।']],
+['DL-13','daily','late_night',['m রাত দুইটা বাজে, এখনো কেউ ঘুমাবি না?','s ঘুম আসছে না, ফোন দেখছি।','e আমার একটা পড়া বাকি ছিল ভাই, এখন শেষ।','m তাহলে বাতিটা বন্ধ করো, কাল ক্লাস আছে।','s ঠিক আছে, ঘুমাই। শুভ রাত্রি সবাই।']],
+['DL-14','daily','snore',['m কে এত জোরে নাক ডাকছিল রাতে? আমি ঘুমাতে পারিনি।','s আমি না, আমি ঘুমের মধ্যে নীরব।','r আমি তো শুনিনি, মনে হয় তুই-ই।','e আমি ঠিক বলতে পারছি না ভাই, তবে রাতে একটু জোরে শব্দ হচ্ছিল।','s ইব্রাহিম, সাক্ষী দেওয়ার আগে ভেবে বলবে!']],
+['DL-15','daily','heat',['s উফ, আজ কী গরম! ফ্যান চালিয়েও লাভ হচ্ছে না।','m জানালাটা খুলে দে, একটু বাতাস আসবে।','e জানালা খুলে দিলাম ভাই। কিছুটা হলেও কমবে।','r এই গরমে বিয়ের শেরওয়ানি পরে ঘোরা তো কঠিন হবে।','s গরম পড়তে না পড়তেই তোর বিয়ের চিন্তা!']],
+['DL-16','daily','movie',['s আজকে একটা সিনেমা দেখা যাক, অনেকদিন কিছু দেখিনি।','m কী দেখবি? মারামারি না কমেডি?','e আমি কমেডি পছন্দ করি ভাই, তবে আপনারা যা বলবেন।','r রোমান্টিক হলে আমার কোনো আপত্তি নেই।','m তুই বাদে সবাই কমেডি। ভোট হয়ে গেছে।','r গণতন্ত্র নেই এই রুমে!']],
+['DL-17','daily','cricket',['m কালকের ম্যাচটা দেখেছ? শেষ ওভারে কী কাণ্ড!','s দেখেছি! আমি এমন চিৎকার দিয়েছি যে পাশের রুম থেকে লোক এসেছিল।','e আমি দেখতে পারিনি ভাই, হাইলাইটস দেখেছি।','m হাইলাইটসে ওই উত্তেজনা পাবে না। পরেরবার আমাদের সঙ্গে দেখো।','e অবশ্যই ভাই।']],
+['DL-18','daily','photo',['m চলো, একটা গ্রুপ ছবি তুলি।','s আমি এই পাশে দাঁড়াব, আমার ডান দিকটা ভালো আসে।','r আমি মাঝখানে। পরে সবাইকে দেখাব এই ছিল আমার বন্ধুরা।','e আমি কোথায় দাঁড়াব ভাই?','m তুমি আমার পাশে দাঁড়াও। টাইমার দিয়ে তুলছি।']],
+['DL-19','daily','tease',['s মারুফ, তোর হাসিটা আজ অন্যরকম লাগছে। কী ব্যাপার?','r কিছু না, এমনিই ভালো লাগছে।','s কোনো পাত্রীর খবর এসেছে নাকি?','r না ভাই, আজ ওসব কিছু না। তুই সবসময় সন্দেহ করিস!','m ওকে ছাড় সৌরভ, মাঝে মাঝে মানুষ এমনিই খুশি থাকে।']],
+['DL-20','daily','weekend',['m শুক্রবার কী প্ল্যান সবার?','s সকালে ঘুম, বিকেলে ঘুম, মাঝখানে খাওয়া।','e আমি বাড়িতে ফোন করব ভাই, তারপর একটু পড়ব।','m ভালো। সন্ধ্যায় সবাই মিলে কাছে কোথাও হাঁটতে যাওয়া যায়।','r আমি রাজি। পথে চা-ও খাওয়া হবে।']],
+['DL-21','daily','music',['s একটু গান ছেড়ে দেব?','m আস্তে ছাড়, আমি পড়ছি।','s আস্তে ছাড়লে গান আর গান থাকে না, ফিসফিসানি হয়ে যায়।','e ভাই, হেডফোন ব্যবহার করলে সবার সুবিধা হয় মনে হয়।','s ঠিক আছে, জুনিয়রের কথা মানলাম। হেডফোন কোথায়?']],
+['DL-22','daily','power_cut',['s আবার কারেন্ট চলে গেল!','m মোমবাতি আছে না?','e আমি টর্চ খুঁজে আনছি ভাই।','r ফোনের লাইট জ্বালাও, আমি মোমবাতি খুঁজি।','s অন্ধকারে একটা ভূতের গল্প বললে কেমন হয়?','m থাক, রাতে আর ভয় দেখাস না।']],
+['DL-23','daily','borrow',['e ভাই, আপনার কাছে কি একটা কলম হবে?','m আছে, নাও। ফেরত দিতে ভুলে যেও না, আমার কলম রোজ হারায়।','s কলম রোজ হারায় কারণ তুই রোজ ধার দিস।','m চুপ কর।']],
+['DL-24','daily','mess',['r আজ দুপুরের তরকারিটা কী ছিল, বুঝলি কেউ?','s আমি বুঝিনি, আলু আর অন্য কিছু।','m ডাইনিংয়ের তরকারি প্রতিদিনই রহস্যময়।','e আমার মনে হয় কুমড়া ছিল ভাই।','s ইব্রাহিমের গোয়েন্দা বুদ্ধি আছে!']],
+['GD-04','group','class2',['m আজকে ক্লাসে সবাই গিয়েছিলি?','s আমি গিয়েছিলাম, কিন্তু ক্লাসে মন বসেনি।','e আমারও একটু সমস্যা হয়েছে। আজকের লেকচারটা বুঝতে পারিনি।','m তুমি চাইলে পরে আমরা একসঙ্গে বুঝে নিতে পারি।','r ক্লাস শেষ হলে কোথাও খেতে যাওয়া যায়।','s তোর মাথায় পড়াশোনার বাইরে আর কিছু আছে?','r আছে তো! বিয়ে নিয়ে গবেষণা!']],
+['GD-06','group','assign2',['s কার কার অ্যাসাইনমেন্ট বাকি?','m আমারটা প্রায় শেষ।','e আমার কিছু কাজ বাকি আছে।','r আমারও বাকি।','m আজকে সবাই মিলে শেষ করে ফেলি।','r ঠিক আছে। তবে আমার বিয়ের বাজেটের একটা হিসাবও করতে হবে।','s অ্যাসাইনমেন্টের সঙ্গে বিয়ের বাজেটের সম্পর্ক কী?','r দুটোই তো জীবনের গুরুত্বপূর্ণ হিসাব!']],
+['GD-08','group','expenses',['m এই মাসে কার কত খরচ হয়েছে?','s আমার তো বাজেটের চেয়ে বেশি খরচ হয়ে গেছে।','e আমারও কিছু অপ্রয়োজনীয় খরচ হয়েছে।','r আমার ভবিষ্যতের বিয়ের জন্য টাকা জমাতে হবে।','m আগে নিজের মাসিক খরচ সামলাস।','s বিয়ের বাজেটের জন্য আলাদা ব্যাংক অ্যাকাউন্ট খুলে ফেল!','r খারাপ আইডিয়া না!']],
+['GD-09','group','cricket2',['m আজকে ক্রিকেট খেলতে যাওয়া যায় নাকি?','s আমি প্রস্তুত। ব্যাটিং করব।','e আপনারা খেললে আমিও যাব।','r আমি খেলব, তবে ইনজুরি যেন কারও না হয়।','s কেন? বিয়ের আগে ইনজুরি হলে সমস্যা?','r অবশ্যই! বিয়ের সময় তো সুস্থ থাকতে হবে!','m হাহাহা! আগে ম্যাচটা জিত।']],
+['GD-10','group','football',['s চলো, বিকেলে ফুটবল খেলতে যাই।','m ঠিক আছে। কয়জন লাগবে?','e আমি খেলতে পারব। আপনারা কখন যাবেন?','r আমি গোলকিপার হতে পারি।','s তুই গোলকিপার হলে গোলপোস্টের সামনে বিয়ের ব্যানার লাগাবি না তো?','r বিয়ের ব্যানার না, গোলপোস্টে পাত্রী খোঁজার বিজ্ঞাপন লাগাব!']],
+['GD-11','group','movie2',['m আজকে রাতে একটা সিনেমা দেখা যায়।','s কোন সিনেমা?','e ভালো কোনো বাংলা সিনেমা হলে দেখতে পারি।','r রোমান্টিক সিনেমা হলে ভালো হয়।','m কেন?','r বিয়ের আগে কিছু অভিজ্ঞতা নেওয়া দরকার!','s সিনেমা দেখে সংসার চালানো শিখবি নাকি?','r অভিজ্ঞতার কোনো বিকল্প নেই!']],
+['GD-14','group','cleaning2',['m রুমের অবস্থা দেখেছ? পরিষ্কার করা দরকার।','s আমি তো কিছু ফেলিনি!','r আমার জিনিসগুলো ঠিক জায়গায় আছে।','e আপনারা চাইলে আমি পরিষ্কার করতে সাহায্য করতে পারি।','m সবাই মিলে করলে দ্রুত হয়ে যাবে।','s বিয়ের পর মারুফের ঘর কে পরিষ্কার করবে?','r আমার স্ত্রী!','m তাহলে এখন থেকেই শেখা শুরু কর!']],
+['GD-15','group','wifi2',['s এই ওয়াইফাই এত স্লো কেন?','m মনে হয় রাউটারে সমস্যা।','e আমি একবার রাউটারটা চেক করে দেখতে পারি।','r ওয়াইফাই ঠিক না থাকলে বিয়ের পাত্রী খুঁজব কীভাবে?','s ওয়াইফাই দিয়ে পাত্রী খোঁজা বন্ধ কর!','m আগে ইন্টারনেট ঠিক কর, তারপর অন্য চিন্তা।']],
+['GD-16','group','restaurant',['m আজকে বাইরে রেস্টুরেন্টে খাওয়া যায়?','s বিরিয়ানি খেতে ইচ্ছা করছে।','e আপনারা যে রেস্টুরেন্টে যেতে চান, আমিও যাব।','r বিয়েতে কোন রেস্টুরেন্টের ক্যাটারিং নেব সেটা দেখাও হয়ে যাবে।','s তোর বিয়ে এখনো ঠিক হয়নি!','r পরিকল্পনা আগে থেকে রাখলে সমস্যা কী?']],
+['GD-17','group','cooking',['m কেউ রান্না করতে পারে নাকি?','s ডিম ভাজতে পারি।','e আমি কিছু সাধারণ রান্না করতে পারি।','r আমিও শিখতে চাই।','m হঠাৎ রান্না শেখার আগ্রহ কেন?','r বিয়ের পর বউ অসুস্থ হলে রান্না করে খাওয়াতে হবে।','s বাহ! অবশেষে ভালো একটা চিন্তা করেছিস!']],
+['GD-18','group','birthday',['s আগামী সপ্তাহে আমার জন্মদিন।','m তাহলে একটা ছোট আয়োজন করা দরকার।','e আমি কেকের ব্যবস্থা করতে পারি।','r জন্মদিনে বিয়ের কথাও ঘোষণা করা যায়।','s আমার জন্মদিনে তোর বিয়ের ঘোষণা কেন?','m আগে জন্মদিনটা পালন করি, পরে বিয়ের অনুষ্ঠান হবে!']],
+['GD-19','group','phone2',['m সবার ফোনের ব্যাটারি কতক্ষণ থাকে?','s আমার ফোন তো সারাদিন চলে না।','e আমারও নতুন ফোন নেওয়ার ইচ্ছা আছে।','r বিয়ের আগে ভালো ফোন কেনা দরকার।','m ফোন দিয়ে কী করবি?','r ভবিষ্যৎ স্ত্রীর সঙ্গে ভিডিও কলে কথা বলব!','s পাত্রী আগে, ফোন পরে!']],
+['GD-20','group','games',['s রাতে সবাই মিলে গেম খেলবি?','m খেলতে পারি।','e আমি খেলব। আপনারা কোন গেম খেলবেন?','r আমি খেলব, তবে বিয়ের একটা গেম থাকলে ভালো হতো।','s তুই গেমেও বিয়ে খুঁজিস!','m চলো, আগে একটা ম্যাচ শুরু করি।']],
+['GD-21','group','awake',['m সবাই এত রাত পর্যন্ত জেগে আছে কেন?','s আমার ঘুম আসছে না।','e আমি পড়াশোনা করছিলাম।','r আমি ভবিষ্যৎ নিয়ে চিন্তা করছিলাম।','m কী ভবিষ্যৎ?','r সংসার, বউ, সন্তান—সবকিছু!','s তোর ঘুমের মধ্যেও বিয়ের স্বপ্ন আসে মনে হয়!']],
+['GD-22','group','clothes',['s ঈদের জন্য নতুন জামা কিনতে হবে।','m চলো, একদিন মার্কেটে যাই।','e আপনারা গেলে আমিও যাব।','r আমাকে ভালো একটা পাঞ্জাবি কিনতে হবে।','s কেন? কোনো অনুষ্ঠান আছে?','r ভবিষ্যতের বিয়ের জন্য!','m আগে ঈদের জামাটা কিনে ফেল।']],
+['GD-24','group','house',['m ভবিষ্যতে কে কেমন বাড়ি বানাতে চাস?','s সুন্দর একটা আধুনিক বাড়ি চাই।','e আমারও একটা সুন্দর বাড়ির স্বপ্ন আছে।','r আমার বাড়িতে আলাদা একটা মাস্টার বেডরুম থাকবে।','s কেন? তোর বিয়ে হয়ে গেছে নাকি?','r ভবিষ্যতের জন্য পরিকল্পনা করছি!','m আগে জমি কেনার টাকা জোগাড় কর!']],
+['GD-25','group','blackout',['s আবার বিদ্যুৎ চলে গেল!','m এখন কী করা যায়?','e আপনারা চাইলে বাইরে একটু হাঁটতে যেতে পারেন।','r মোমবাতির আলোতে বিয়ের অনুষ্ঠান সুন্দর লাগে।','s বিদ্যুৎ চলে গেছে, বিয়ে না!','m হাহাহা! চলো সবাই একটু বাইরে যাই।']],
+['GD-26','group','guests',['m আজকে রুমে অতিথি আসবে।','s তাহলে রুমটা একটু গুছিয়ে রাখি।','e আমি চেয়ারগুলো ঠিক করে দিচ্ছি।','r অতিথিদের ভালো খাবার দিতে হবে।','m ঠিক আছে।','s বিয়ের অতিথি নাকি?','r আপাতত সাধারণ অতিথি!']],
+['GD-27','group','weekend2',['m শুক্রবার সবাই কী করবে?','s ঘুরতে যেতে পারি।','e আপনারা কোথাও গেলে আমাকে জানাবেন।','r আমার একটা কাজ আছে।','m কী কাজ?','r কয়েকজনের সঙ্গে পাত্রী বিষয়ে কথা বলতে হবে।','s শুক্রবারেও তোর বিশ্রাম নেই!']],
+['GD-28','group','love',['s সবার মতে প্রেম আর বিয়ের মধ্যে পার্থক্য কী?','m প্রেমে বোঝাপড়া জরুরি, বিয়েতেও তাই।','e আমার মনে হয় দুজনের সম্মতি ও বিশ্বাস সবচেয়ে গুরুত্বপূর্ণ।','r আমি সরাসরি বিয়ের দিকেই যেতে চাই।','s তুই প্রেমের শর্টকাট খুঁজছিস?','r না ভাই, জীবনে স্থায়ী কিছু চাই!']],
+['GD-29','group','wedding_budget',['m ধর, আমাদের কারও বিয়ে হলে কত বাজেট রাখা উচিত?','r আমার বিয়ের বাজেট নিয়ে আমি অনেক ভেবেছি।','s আবার নিজের বিয়ে!','e মারুফ ভাই, আপনার পছন্দের আয়োজন কেমন?','r সুন্দর অনুষ্ঠান, ভালো খাবার, আত্মীয়স্বজন আর বন্ধুদের নিয়ে আনন্দ।','m ভালো কথা। তবে বাজেটের মধ্যে রাখতে হবে।','s আগে পাত্রী, তারপর বাজেট!']],
+['M-01','maruf','bride_search',['m কী রে মারুফ, কী করছিস?','r পাত্রী খুঁজছি।','s আবার শুরু করলি?','r ভাই, ভালো পাত্রী পাওয়া কি এত সহজ?','e মারুফ ভাই, আপনি কেমন পাত্রী চান?','r যে আমাকে বুঝবে, সম্মান করবে, আর আমার সঙ্গে হাসিখুশি থাকবে।']],
+['M-02','maruf','age',['s মারুফ, তোর বিয়ের বয়স হয়েছে নাকি?','r বয়স হয়েছে কি না জানি না, কিন্তু মন প্রস্তুত!','m পরিবার কী বলে?','r পরিবারকে বোঝানোর কাজ চলছে।','e তাহলে আপনি সিরিয়াস?','r একদম সিরিয়াস!']],
+['M-04','maruf','coxs',['s তোর পছন্দের জায়গা কোনটা?','r কক্সবাজার।','m কেন?','r বিয়ের পর স্ত্রীকে নিয়ে সমুদ্র দেখতে যাব।','s আমাদের সঙ্গে যাওয়ার সময়ও তো এই কথা বলেছিলি!']],
+['M-05','maruf','dress',['e মারুফ ভাই, বিয়েতে আপনি কী রঙের পোশাক পরবেন?','r অফ-হোয়াইট পাঞ্জাবি আর সুন্দর একটা শেরওয়ানি।','m এখন থেকেই পোশাক ঠিক?','r পরিকল্পনা ছাড়া সফল বিয়ে হয় না ভাই!']],
+['M-06','maruf','photo2',['s তোর বিয়ের ছবি কেমন হবে?','r সিনেমার মতো হবে!','m ফটোগ্রাফারও ঠিক করে ফেলেছিস?','r না, তবে কয়েকজনের কাজ দেখছি।','s পাত্রী খুঁজিস না ফটোগ্রাফার খুঁজিস?']],
+['M-07','maruf','duties',['m বিয়ের পর সংসারের দায়িত্ব কীভাবে সামলাবি?','r দুজন মিলে দায়িত্ব ভাগ করে নেব।','e এটা তো ভালো চিন্তা, মারুফ ভাই।','s বাহ! বিয়ের ব্যাপারে অন্তত বাস্তব চিন্তা আছে!']],
+['M-09','maruf','leave',['m চাকরি পেলে কতদিন ছুটি নিবি?','r বিয়ের সময় অন্তত দুই সপ্তাহ।','s চাকরিতে যোগ দেওয়ার আগেই ছুটির পরিকল্পনা!','r গুরুত্বপূর্ণ কাজের জন্য প্রস্তুতি থাকা দরকার।']],
+['M-10','maruf','car',['s বিয়েতে কী গাড়ি ব্যবহার করবি?','r সুন্দর একটা সাজানো গাড়ি।','m গাড়ি ভাড়া করবি?','r আগে বিয়েটা নিশ্চিত হোক, তারপর গাড়ির বুকিং!']],
+['M-11','maruf','biryani',['e মারুফ ভাই, আপনার পছন্দের খাবার কী?','r বিরিয়ানি।','s নিজের বিয়েতে বিরিয়ানি খাওয়ার জন্য এত আগ্রহ?','r না ভাই, ভবিষ্যতে বউয়ের হাতের রান্নাও খেতে চাই।']],
+['M-12','maruf','budget2',['m বিয়ের বাজেট কত ধরেছিস?','r এখনো ফাইনাল করিনি।','s কেন?','r পাত্রী অনুযায়ী অনুষ্ঠান ঠিক করতে হবে।','e অর্থাৎ পাত্রী ঠিক হলেই বাজেট ফাইনাল?','r একদম!']],
+['M-13','maruf','song',['s বিয়েতে কোন গান বাজাবি?','r সুন্দর রোমান্টিক গান।','m নাচবি?','r অবশ্যই!','s আগে থেকেই নাচের প্র্যাকটিস শুরু কর।']],
+['M-15','maruf','quarrel',['s ধর, বিয়ের পর বউয়ের সঙ্গে ঝগড়া হলো, কী করবি?','r আগে শান্ত হব, তারপর কথা বলে সমাধান করব।','m ভালো উত্তর।','e সম্পর্ক ভালো রাখতে দুজনেরই বোঝাপড়া দরকার।','r ঠিক বলেছ!']],
+['M-16','maruf','gift',['m বিয়েতে সবচেয়ে ভালো উপহার কী দিবি?','r এমন কিছু, যেটা অনেকদিন মনে থাকবে।','s যেমন?','r সুন্দর একটা স্মৃতি আর ভালোবাসা।','s বাহ! আজকে তো বেশ রোমান্টিক!']],
+['M-17','maruf','home',['e মারুফ ভাই, আপনি কোথায় সংসার করতে চান?','r সুন্দর, শান্ত একটা বাড়িতে।','m শহরে নাকি গ্রামে?','r দুজনের সুবিধা বুঝে সিদ্ধান্ত নেব।','s অবশেষে বাস্তব পরিকল্পনা!']],
+['M-18','maruf','meeting_bride',['s ধর, তোকে পাত্রী দেখতে পাঠানো হলো। কী বলবি?','r প্রথমে সালাম দেব, তারপর স্বাভাবিকভাবে কথা বলব।','m কী কী জানতে চাইবি?','r তার পছন্দ, স্বপ্ন, পড়াশোনা, ভবিষ্যৎ পরিকল্পনা।','e ভালোই তো, মারুফ ভাই!']],
+['M-20','maruf','card',['s বিয়ের কার্ড কেমন ডিজাইন করবি?','r প্রিমিয়াম ডিজাইন, সুন্দর বাংলা লেখা।','m নাম ঠিক করেছিস?','r নিজের নাম তো ঠিক আছে, আরেকজনের নাম বাকি!']],
+['M-21','maruf','honeymoon',['m বিয়ের পর কোথায় ঘুরতে যাবি?','r পাহাড় অথবা সমুদ্র।','s বাজেট কত?','r সেটা দুজন মিলে ঠিক করব।','e তাহলে আপনার ট্রাভেল প্ল্যানও তৈরি!']],
+['M-23','maruf','family',['e মারুফ ভাই, আপনার পরিবার কি বিয়ের ব্যাপারে জানে?','r হ্যাঁ, মাঝে মাঝে আলোচনা করি।','m পরিবারের সম্মতি নিয়ে এগোনোই ভালো।','r অবশ্যই। পরিবারের মতামত আমার কাছে গুরুত্বপূর্ণ।']],
+['M-24','maruf','cake',['s বিয়েতে কেক কাটবি?','r অবশ্যই!','m কেকের ডিজাইন কেমন হবে?','r দুজনের নাম থাকবে।','s নাম দুটি তো আগে ঠিক করতে হবে!']],
+['D-01','extra','sourov_tired',['m সৌরভ, কী রে? এত চুপচাপ কেন?','s কিছু না, একটু ক্লান্ত লাগছে।','m তাহলে একটু বিশ্রাম নে।','s হ্যাঁ, পরে আড্ডা দেব।']],
+['D-05','extra','story',['m আজকে একটা মজার ঘটনা বলব।','s শুরু কর!','e আমিও শুনতে চাই।','r ঘটনা শেষে বিয়ের কোনো গল্প থাকলে আমাকে জানাস।','m তুই একটু চুপ করে গল্পটা শোন!']]
+];
+/* Triggers: [id, category, keywords, response lines]. Responses never come from the person who triggered. */
+const TRG=[
+['TR-001','food',['খেয়েছ','খেয়েছেন','খাবার','খাওয়া','নাশতা'],['m হ্যাঁ, আমি খেয়েছি।','s এখনো খাইনি, খেতে যাব।','r ভালো কিছু রান্না হলে খাওয়া যায়।','e জি ভাই, আমি খেয়েছি। আপনারা খেয়েছেন?']],
+['TR-003','rain',['বৃষ্টি','Rain'],['m আজকে বেশ বৃষ্টি হচ্ছে।','s বাইরে যাওয়া মুশকিল।','r গরম খিচুড়ি হলে ভালো হতো।','e আপনারা কি চা খাবেন?']],
+['TR-004','tea',['চা ','চা,','চা?','চায়ের','Tea'],['m চা খাওয়া যায়।','s আমার জন্যও এক কাপ চা লাগবে।','r চায়ের সঙ্গে বিস্কুট থাকলে ভালো হয়।','e আমি কি আপনাদের জন্য চা নিয়ে আসব?']],
+['TR-005','mood',['মন খারাপ','ভালো লাগছে না'],['m কী হয়েছে? কিছু সমস্যা?','s আমরা শুনছি, সমস্যাটা কী?','r মন খারাপ করে বসে থাকা ঠিক না।','e ভাই, আপনারা চাইলে আমার সঙ্গে কথা বলতে পারেন।']],
+['TR-006','bored',['বিরক্ত','Boring','বোরিং'],['m চলো, কিছু একটা করি।','s একটা গেম খেললে কেমন হয়?','r আড্ডা দেওয়া যায়।','e আপনারা চাইলে গল্প করতে পারি।']],
+['TR-007','bye',['যাচ্ছি','পরে দেখা হবে','Bye'],['m ঠিক আছে, সাবধানে যেও।','s পরে আবার আড্ডা হবে।','r যাওয়ার আগে বিয়ের দাওয়াতের কথা মনে থাকে যেন!','e জি ভাই, পরে দেখা হবে।']],
+['TR-008','laugh',['হাহাহা','Haha'],['m কী হয়েছে, এত হাসি কেন?','s মনে হয় মারুফ আবার কিছু বলেছে!','r আমার কথা শুনে সবাই হাসে কেন?','e হাহাহা! আপনারা খুব মজা করেন!']],
+['TR-009','enter',['__enter__'],['m ওহে, চলে এসেছ!','s এসো এসো, বসো।','r কোথায় ছিলে এতক্ষণ?','e আসসালামু আলাইকুম ভাইয়েরা। আপনারা কেমন আছেন?']]
+];
+/* Maruf marriage engine: when others mention marriage he reacts with varied lines; Sourov teases. */
+const MK=['বিয়ে','বউ','পাত্রী','সংসার','প্রেম','জীবনসঙ্গী','স্ত্রী','বিবাহ'];
+const MR=['বিয়ের কথা হচ্ছে? এই বিষয়ে আমার আগ্রহ আছে!','এই তো আসল টপিক! আমাকে বাদ দিয়ে বিয়ের আলোচনা?','ভাই, পাত্রী খোঁজার কাজ কিন্তু চলছে!','বিয়ে মানে শুধু অনুষ্ঠান না, জীবনের বড় সিদ্ধান্ত!','আমার বিয়েতে সবাই কিন্তু দাওয়াত!'];
+const ST=['তোর কান তো বিয়ের নাম শুনলেই খাড়া হয়ে যায়!','মারুফ আবার জেগে উঠল!','আগে একটা পাত্রী তো জোগাড় কর!'];
+const bad={toE:/(আপনি|আপনার|আপনারা|আপনাকে)/,toS:/(তুমি|তুমার|তোমার|তোমাকে|তোমরা|তুই|তোর|তোকে)/};
+const okAddr=(sp,tg,t)=>sp===3&&tg!==3&&tg>=0?!bad.toS.test(t):(sp!==3&&tg===3?!bad.toE.test(t):true);
+const fix=(sp,tg,t)=>{if(okAddr(sp,tg,t))return t;
+ if(sp!==3&&tg===3)t=t.replace(/আপনারা/g,'তোমরা').replace(/আপনাকে/g,'তোমাকে').replace(/আপনার/g,'তোমার').replace(/আপনি/g,'তুমি');
+ else t=t.replace(/তোমরা/g,'আপনারা').replace(/তোমাকে|তোকে/g,'আপনাকে').replace(/তোমার|তোর/g,'আপনার').replace(/তুমি|তুই/g,'আপনি');return t};
+const parse=(raw,prev=-1)=>raw.map((l,i)=>({s:C[l[0]],t:l.slice(2)})).map((d,i,a)=>(d.tg=i>0?a[i-1].s:(a[1]?a[1].s:-1),d));
+const DB=[],hist=[],last={},tlast={};
+/* v12: a conversation must fit the moment. Hours are the room's virtual clock; outage talks need a real outage; no rain system yet. */
+const WHEN={'GD-01':[5,11],'GD-02':[12,15],'GD-03':[20,2],'GD-21':[23,4],'DL-13':[1,4],'DL-14':[6,11],'DL-06':[18,22],'DL-01':[16,23],'DL-05':[17,23],'GD-11':[17,23],'GD-20':[18,23],'GD-16':[11,21],'DL-02':[13,21],'GD-04':[12,22],'DL-24':[14,22],'GD-09':[7,17],'GD-10':[8,16],'DL-07':[6,22]};
+const NEEDS_OUTAGE=['GD-25','DL-22'],NEVER=['GD-13'];
+const fits=id=>{if(NEVER.includes(id))return false;const L=window.RoomVerseLife;if(!L||!L.hour)return !NEEDS_OUTAGE.includes(id)&&!WHEN[id];if(NEEDS_OUTAGE.includes(id))return !L.power();const w=WHEN[id];if(!w)return true;const h=L.hour();return w[0]<=w[1]?(h>=w[0]&&h<w[1]):(h>=w[0]||h<w[1])};let lastTrig=0,lastMarr=false,activeId=null;
+GD.forEach(([id,kind,topic,raw])=>{const d=parse(raw);
+ for(const x of d)if(!okAddr(x.s,x.tg,x.t)){console.warn('[RVDB] pronoun violation dropped:',id,x.t);return}
+ DB.push({id,kind,topic,dialogue:d,people:[...new Set(d.map(x=>x.s))]})});
+const api={
+ next(){const t=NOW();let pool=DB.filter(c=>!(last[c.id]&&t-last[c.id]<3e5)&&c.id!==activeId);
+  pool=pool.filter(c=>fits(c.id));if(lastMarr)pool=pool.filter(c=>c.kind!=='maruf');if(!pool.length){pool=DB.filter(c=>c.id!==activeId&&fits(c.id)).sort((a,b)=>(last[a.id]||0)-(last[b.id]||0)).slice(0,6)}
+  const w=pool.map(c=>(c.kind==='group'?4:c.kind==='daily'?5:2)*(NEEDS_OUTAGE.includes(c.id)?4:1)),sum=w.reduce((a,b)=>a+b);let r=Math.random()*sum,i=0;while((r-=w[i])>0)i++;
+  const c=pool[i];last[c.id]=t;activeId=c.id;lastMarr=c.kind==='maruf';hist.push({id:c.id,t});if(hist.length>60)hist.shift();
+  return{id:c.id,cat:c.topic,dialogue:c.dialogue,people:c.people}},
+ done(id){if(activeId===id)activeId=null},
+ fixAddr:fix,
+ /* Called after every spoken line. Returns a short reply sequence when a keyword trigger fires. */
+ after(sp,text,cat,raw){api.animate(sp,text);if(raw||cat==='trigger')return null;const t=NOW();if(t-lastTrig<20000||Math.random()>.55)return null;
+  let lines=null,id='';
+  if(sp!==1&&MK.some(k=>text.includes(k))&&t-(tlast.marr||0)>6e4){id='marr';lines=[{s:1,t:pick(MR)},{s:2,t:pick(ST)}]}
+  else if(sp===1&&MK.some(k=>text.includes(k))&&t-(tlast.marr||0)>9e4&&Math.random()<.5){id='marr';lines=[{s:2,t:pick(ST)}]}
+  else for(const [tid,cat,kw,raw2] of TRG){if(tid==='TR-009'||t-(tlast[tid]||0)<6e4||!kw.some(k=>text.includes(k)))continue;
+   const pool=parse(raw2).filter(d=>d.s!==sp&&okAddr(d.s,sp,d.t));if(pool.length<1)continue;id=tid;lines=pool.sort(()=>Math.random()-.5).slice(0,Math.min(3,pool.length));break}
+  if(!lines)return null;tlast[id]=lastTrig=t;lines.forEach((d,i)=>d.tg=i?lines[i-1].s:sp);hist.push({id:'trig:'+id,t});return lines},
+ fire(name){if(name!=='enter')return null;const d=parse(TRG[TRG.length-1][3]);return d},
+ animate(sp,text){if(typeof SIM==='undefined'||!SIM.react)return;const sec=Math.min(6,1.6+text.length*.05);SIM.react(sp,'talk',sec);
+  if(/হাহা|হাসি|হা হা/.test(text))for(let k=0;k<4;k++)if(k!==sp)SIM.react(k,'laugh',1.8)},
+ history:hist,count:()=>DB.length
+};
+const wb=()=>{const b=document.getElementById('walk');if(b)b.addEventListener('click',()=>{window.dispatchEvent(new CustomEvent('rv-enter'))})};
+document.addEventListener('DOMContentLoaded',wb);
+return api})();
+</script>
+
+<script>
+/* ===== ROOMVERSE v10.2 · ALWAYS-ON CONVERSATION ENGINE =====
+   26 conversation categories, 100 conversation patterns and 1,000+ varied
+   utterance combinations. No frequency modes and no visible event feed.
+*/
+(()=>{
+'use strict';
+const names=['Manik','Maruf','Sourov','Ebrahim'];
+const colors=['#2f6fa3','#b03f3f','#3b8a47','#a8730f'];
+const layer=document.getElementById('bubbles');
+const status=document.getElementById('conversationControls');
+const categories={};
+const topicNames=Object.keys(categories);
+const memory=[];
+let current=null,step=0,lastCategory='',lastScript=-1,lastSpeakers=[];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rand=(a,b)=>a+Math.random()*(b-a);
+const reactions=[
+'হাহা, কী কাণ্ড!','আরে ভাই, একটু থামুন!','এই কথাটা কিন্তু মনে রাখব।',
+'আপনার Logic আলাদা Level-এর!','আমি কিন্তু পুরোপুরি একমত নই।',
+'আচ্ছা, এবার অন্য কথা বলি।','ভাই, আপনার Confidence দেখে ভালো লাগল!',
+'এই বিষয়ে পরে আবার কথা হবে।','এক মিনিট, আমারও একটা কথা আছে!',
+'আপনি আগে পুরোটা শুনুন।','এটা কিন্তু Interesting Point!',
+'আমি কিছু বলব না, শুধু শুনছি!','এই কথার উত্তর পরে দেব।'
+];
+const addBubble=(i,text)=>{
+ if(!layer)return;
+ const el=document.createElement('div');el.className='bub show';
+ el.style.setProperty('--c',colors[i]);
+ el.style.left=(8+Math.random()*70)+'%';
+ el.style.top=(12+Math.random()*56)+'%';
+ el.style.zIndex='3';
+ const b=document.createElement('b');b.textContent=names[i];
+ const s=document.createElement('span');s.textContent=text;
+ el.append(b,s);layer.appendChild(el);
+ setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)},4200);
+};
+const addressLine=(speaker,target,line)=>{
+ // Seniors say তুমি to Ebrahim; Ebrahim says আপনি to seniors (validated by RVDB).
+ if(window.RVDB)line=RVDB.fixAddr(speaker,target,line);
+ if(speaker===3&&target!==3&&!/ভাই/.test(line))return 'ভাই, '+line;
+ return line;
+};
+function emit(i,text,cat,target,raw){
+ if(!raw)text=addressLine(i,target,text);
+ addBubble(i,text);
+ if(window.RVDB){const tr=RVDB.after(i,text,cat,raw);if(tr&&!(current&&current.trig)){current={cat:'trigger',lines:tr.map(d=>d.t),fixed:tr,people:[...new Set(tr.map(d=>d.s))],trig:true};step=-1}}
+ memory.push({speaker:i,text,category:cat,time:Date.now()});
+ if(memory.length>120)memory.shift();
+};
+function newConversation(){
+ const dbc=window.RVDB&&RVDB.next();
+ if(!dbc){schedule(1500);return}
+ if(dbc){current={cat:dbc.cat,lines:dbc.dialogue.map(d=>d.t),fixed:dbc.dialogue,people:dbc.people,id:dbc.id,turn:0};step=0;const d=dbc.dialogue[0];emit(d.s,d.t,dbc.cat,d.tg,true);return}
+ let cat=pick(topicNames.filter(x=>x!==lastCategory));
+ if(!cat)cat=pick(topicNames);
+ lastCategory=cat;
+ const scripts=categories[cat];
+ let si=Math.floor(Math.random()*scripts.length);
+ if(cat===lastCategory&&si===lastScript)si=(si+1)%scripts.length;
+ lastScript=si;
+ let people;
+ const group=Math.random()<.34;
+ if(group)people=[0,1,2,3].sort(()=>Math.random()-.5);
+ else {const a=Math.floor(Math.random()*4),b=(a+1+Math.floor(Math.random()*3))%4;people=[a,b]}
+ current={cat,lines:scripts[si],people,turn:0};
+ step=0;
+ const first=people[0];
+ emit(first,current.lines[0],cat,people[1]);
+};
+function nextTurn(){
+ if(!current){newConversation();return}
+ const c=current;
+ step++;
+ if(c.fixed){
+  if(step<c.fixed.length){const d=c.fixed[step];emit(d.s,d.t,c.cat,d.tg,!c.trig);schedule(rand(2000,4600))}
+  else{if(c.id)RVDB.done(c.id);current=null;schedule(rand(2500,6500))}
+  return;
+ }
+ if(step<c.lines.length){
+  let speaker=c.people[step%c.people.length];
+  let target=c.people[(step+1)%c.people.length];
+  let line=c.lines[step];
+  // Additional interruptions and natural reactions keep repeated runs from sounding scripted.
+  if(Math.random()<.17){speaker=pick(c.people);target=c.people.find(x=>x!==speaker);line=pick(reactions)}
+  if(Math.random()<.08&&memory.length>8){
+    const old=pick(memory.slice(-8));
+    speaker=pick(c.people);target=c.people.find(x=>x!==speaker);
+    line='আগের কথাটার কথা মনে আছে? '+old.text.slice(0,65);
+  }
+  emit(speaker,line,c.cat,target);
+  schedule(rand(1700,4700));
+ }else{
+  if(Math.random()<.28){
+    const speaker=pick(c.people),target=c.people.find(x=>x!==speaker);
+    emit(speaker,pick(reactions),c.cat,target);
+    schedule(rand(900,1900));
+  }else{
+    current=null;
+    // A fresh conversation starts automatically; there is no rate selector or manual start.
+    schedule(rand(800,2600));
+  }
+ }
+}
+window.addEventListener('rv-enter',()=>{const d=RVDB.fire('enter');if(d&&!(current&&current.trig)){current={cat:'trigger',lines:d.map(x=>x.t),fixed:d.slice(0,3),people:[0,1,2,3],trig:true};step=-1;schedule(900)}});
+let timer=null;
+function schedule(ms){clearTimeout(timer);timer=setTimeout(()=>{if(document.hidden){schedule(1200);return}if(!current)newConversation();else nextTurn()},ms)}
+// Keep the legacy simulation's hidden #feed element available, but never show a live event feed.
+const feed=document.getElementById('feed');if(feed)feed.hidden=true;
+if(status){
+ status.innerHTML='<div class="row" style="align-items:center;justify-content:space-between"><b style="color:var(--mint)">● ALWAYS ACTIVE</b><span class="tag">'+RVDB.count()+' CONVERSATIONS</span></div><div class="muted" style="font-size:11px">Automatic conversations run continuously. No frequency modes and no live event feed.</div>';
+}
+schedule(1200);
+})();
+</script>
+
+<script>
+/* ===== ROOMVERSE UI v14 · layout helpers (UI only — no simulation or conversation logic) ===== */
+/* Runs after the module script has built the scene and the #bubbles layer. */
+addEventListener('DOMContentLoaded',()=>{
+  // Keep the 3D canvas sized to its container whenever the layout changes (not only on window resize).
+  const stage=document.querySelector('.stage');
+  if(stage&&'ResizeObserver' in window){let raf=0;new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>dispatchEvent(new Event('resize')))}).observe(stage)}
+  // Keep randomly placed speech bubbles fully inside the 3D view so text is never cut off.
+  const layer=document.getElementById('bubbles');if(!layer)return;
+  const fit=el=>{if(!el.style.left)return;requestAnimationFrame(()=>{const W=layer.clientWidth,H=layer.clientHeight,w=el.offsetWidth,h=el.offsetHeight,pad=8;
+    const x=Math.max(pad,Math.min(el.offsetLeft,W-w-pad)),y=Math.max(pad,Math.min(el.offsetTop,H-h-pad));el.style.left=x+'px';el.style.top=y+'px'})};
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('bub'))fit(n)}).observe(layer,{childList:true});
+});
+</script>
+</body></html>
